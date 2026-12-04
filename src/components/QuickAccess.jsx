@@ -1,0 +1,84 @@
+import { Link } from "react-router-dom";
+import { FileText, Building2, Stamp, Send, ArrowRight } from "lucide-react";
+
+const quickAccessItems = [
+  {
+    icon: FileText,
+    label: "État Civil",
+    description: "Actes de naissance, mariage, décès, certificat de résidence",
+    color: "senegal-green",
+    to: "/services",
+  },
+  {
+    icon: Building2,
+    label: "Urbanisme & Permis",
+    description: "Permis de construire, lotissement, conformité",
+    color: "senegal-red",
+    to: "/services",
+  },
+  {
+    icon: Send,
+    label: "Demande en ligne",
+    description: "Demandez vos documents administratifs directement en ligne",
+    color: "senegal-yellow",
+    to: "/demande-document",
+    highlight: true,
+  },
+  {
+    icon: Stamp,
+    label: "Autres Services",
+    description: "Légalisation, attestations, recensement, indigence",
+    color: "neutral-600",
+    to: "/services",
+  },
+];
+
+const colorClasses = {
+  "senegal-green": "bg-senegal-green/10 text-senegal-green group-hover:bg-senegal-green group-hover:text-white border-senegal-green/20",
+  "senegal-red": "bg-senegal-red/10 text-senegal-red group-hover:bg-senegal-red group-hover:text-white border-senegal-red/20",
+  "senegal-yellow": "bg-senegal-yellow/10 text-amber-600 group-hover:bg-amber-500 group-hover:text-white border-amber-300/40",
+  "neutral-600": "bg-neutral-600/10 text-neutral-600 group-hover:bg-neutral-600 group-hover:text-white border-neutral-600/20",
+};
+
+export default function QuickAccess() {
+  return (
+    <section className="section-padding bg-neutral-50">
+      <div className="container-mairie">
+        <div className="text-center mb-12">
+          <h2 className="section-title">Accès rapide aux services</h2>
+          <p className="section-subtitle">Retrouvez rapidement le service administratif dont vous avez besoin à la Mairie de Tanaff</p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {quickAccessItems.map((item, index) => {
+            const Icon = item.icon;
+            const cc = colorClasses[item.color];
+            return (
+              <Link
+                key={index}
+                to={item.to}
+                className={`group card p-8 border-2 hover:-translate-y-1 transition-all duration-300 ${
+                  item.highlight ? "ring-2 ring-amber-400 ring-offset-2" : ""
+                }`}
+              >
+                {item.highlight && (
+                  <span className="inline-block px-3 py-1 bg-amber-400 text-neutral-900 text-xs font-bold rounded-full mb-3">
+                    NOUVEAU
+                  </span>
+                )}
+                <div className={`w-14 h-14 rounded-xl flex items-center justify-center mb-5 transition-all duration-300 border-2 ${cc}`}>
+                  <Icon size={28} />
+                </div>
+                <h3 className="text-xl font-serif font-bold text-neutral-800 mb-2">{item.label}</h3>
+                <p className="text-neutral-500 text-sm mb-4">{item.description}</p>
+                <span className="inline-flex items-center gap-1 text-sm font-medium text-senegal-green group-hover:gap-2 transition-all">
+                  {item.highlight ? "Faire une demande" : "Consulter"} <ArrowRight size={14} />
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
