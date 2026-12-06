@@ -10,13 +10,13 @@ export default function AdminNavbar() {
   return (
     <nav className="bg-white shadow-md border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between h-20">
           {/* Logo et titre */}
           <div className="flex items-center gap-3">
             <img
               src={asset("/images/logo-tanaff.jpg")}
               alt="Logo"
-              className="w-10 h-10 rounded-full"
+              className="w-14 h-14 rounded-full"
             />
             <div>
               <h1 className="text-lg font-bold text-gray-900">

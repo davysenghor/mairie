@@ -17,7 +17,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12">
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-14 h-14 rounded-full overflow-hidden flex-shrink-0">
+              <div className="w-20 h-20 rounded-full overflow-hidden flex-shrink-0">
                 <img
                   src={asset("/images/logo-tanaff.jpg")}
                   alt="Logo Commune de Tanaff"

@@ -56,11 +56,11 @@ export default function Navbar() {
 
       <nav className={`sticky top-0 z-50 bg-white shadow-md transition-all duration-300 ${scrolled ? "shadow-lg" : ""}`}>
         <div className="container-mairie">
-          <div className="flex items-center justify-between h-20 sm:h-24 gap-2 sm:gap-3">
+          <div className="flex items-center justify-between h-20 sm:h-24 lg:h-28 gap-2 sm:gap-3">
 
             {/* Logo */}
-            <NavLink to="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0 lg:flex-shrink-0">
-              <div className="w-12 h-12 sm:w-16 sm:h-16 flex-shrink-0">
+            <NavLink to="/" className="flex items-center gap-2 sm:gap-3 group min-w-0 lg:flex-shrink-0">
+              <div className="w-14 h-14 sm:w-20 sm:h-20 lg:w-24 lg:h-24 flex-shrink-0">
                 <img
                   src={asset("/images/logo-tanaff.jpg")}
                   alt="Logo Commune de Tanaff"
