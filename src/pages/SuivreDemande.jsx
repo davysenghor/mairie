@@ -319,8 +319,8 @@ export default function SuivreDemande() {
                   </p>
                   <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 max-w-md mx-auto">
                     <p className="text-sm mb-2"><strong>Horaires :</strong></p>
-                    <p className="text-sm">Lundi - Vendredi : 08h - 13h / 15h - 17h30</p>
-                    <p className="text-sm">Samedi : 09h - 12h</p>
+                    <p className="text-sm">Lundi - Vendredi : 08h00 - 13h00 / 15h00 - 17h00</p>
+                    <p className="text-sm">Samedi : Fermé (jour non ouvrable)</p>
                   </div>
                 </div>
               )}

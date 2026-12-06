@@ -47,7 +47,7 @@ export default function LaCommune() {
                   Carrefour frontalier stratégique sur la Route Nationale 6 (la « route du Sud »), Tanaff est à <strong>11 km de la frontière</strong> avec la République de Guinée-Bissau (Farim), à 18 km de Sédhiou (capitale régionale), à 65 km de Kolda et à 123 km de Ziguinchor. La commune est traversée au nord par le bolong de Tanaff, affluent du fleuve Casamance.
                 </p>
                 <p>
-                  Fondée vers 1840 par Moussa Doussou Kouyété venu de Sikasso (Mali), Tanaff fut d'abord Chef-lieu de Communauté rurale en 1978, puis érigée en <strong>Commune de plein exercice par le décret 2008-748 du 10 juillet 2008</strong>, lors de la création de la région de Sédhiou. Sa population est estimée à 6 683 habitants (RGPHAE 2023), dont 52% d'hommes, issus de toutes les ethnies du Sénégal et des pays limitrophes.
+                  Fondée vers 1840 par Moussa Doussou Kouyate venu de Sikasso (Mali), Tanaff fut d'abord Chef-lieu de Communauté rurale en 1978, puis érigée en <strong>Commune de plein exercice par le décret 2008-748 du 10 juillet 2008</strong>, à la suite de la création de la région de Sédhiou. Sa population est estimée à 6 683 habitants (RGPHAE 2023), dont 52% d'hommes. <br />Elle est constitée par toutes les ethnies du Sénégal et des pays limitrophes.
                 </p>
               </div>
 

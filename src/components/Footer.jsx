@@ -17,7 +17,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12">
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
+              <div className="w-14 h-14 rounded-full overflow-hidden flex-shrink-0">
                 <img
                   src={asset("/images/logo-tanaff.jpg")}
                   alt="Logo Commune de Tanaff"
@@ -26,7 +26,7 @@ export default function Footer() {
               </div>
               <div>
                 <h3 className="text-white font-serif font-bold text-base">{commune.nomComplet}</h3>
-                <p className="text-xs text-neutral-400">{commune.region}, Sénégal</p>
+                <p className="text-xs text-neutral-400">Hôtel de Ville, Sénégal</p>
               </div>
             </div>
             <p className="text-sm leading-relaxed text-neutral-400">
@@ -34,7 +34,7 @@ export default function Footer() {
             </p>
             <div className="flex items-center gap-2 mt-4">
               <SenegalFlag className="h-5 w-8" />
-              <span className="text-xs text-senegal-yellow font-medium">{commune.devise}</span>
+              <span className="text-xs text-senegal-yellow font-medium">République du Sénégal</span>
             </div>
           </div>
 
@@ -45,6 +45,7 @@ export default function Footer() {
               <li><Link to="/commune" className="flex items-center gap-2 hover:text-senegal-yellow transition-colors"><ArrowRight size={12} /> La Commune</Link></li>
               <li><Link to="/services" className="flex items-center gap-2 hover:text-senegal-yellow transition-colors"><ArrowRight size={12} /> Services Administratifs</Link></li>
               <li><Link to="/actualites" className="flex items-center gap-2 hover:text-senegal-yellow transition-colors"><ArrowRight size={12} /> Actualités</Link></li>
+              <li><Link to="/agenda" className="flex items-center gap-2 hover:text-senegal-yellow transition-colors"><ArrowRight size={12} /> Agenda des événements</Link></li>
               <li><Link to="/documents" className="flex items-center gap-2 hover:text-senegal-yellow transition-colors"><ArrowRight size={12} /> Documents Officiels</Link></li>
               <li><Link to="/contact" className="flex items-center gap-2 hover:text-senegal-yellow transition-colors"><ArrowRight size={12} /> Contact</Link></li>
               <li>
@@ -98,7 +99,7 @@ export default function Footer() {
                 <Clock size={16} className="text-senegal-green mt-0.5 flex-shrink-0" />
                 <div className="space-y-1">
                   {commune.horaires.map((h, i) => (
-                    <p key={i} className={h.heure === "Fermé" ? "text-neutral-500 italic" : ""}>
+                    <p key={i} className={h.heure.startsWith("Fermé") ? "text-neutral-500 italic" : ""}>
                       <span className="text-neutral-300 font-medium">{h.jour} :</span>{" "}{h.heure}
                     </p>
                   ))}

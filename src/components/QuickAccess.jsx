@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { FileText, Building2, Stamp, Send, ArrowRight } from "lucide-react";
+import { FileText, Building2, CalendarDays, Send, ArrowRight } from "lucide-react";
 
 const quickAccessItems = [
   {
@@ -8,6 +8,7 @@ const quickAccessItems = [
     description: "Actes de naissance, mariage, décès, certificat de résidence",
     color: "senegal-green",
     to: "/services",
+    cta: "Consulter",
   },
   {
     icon: Building2,
@@ -15,21 +16,24 @@ const quickAccessItems = [
     description: "Permis de construire, lotissement, conformité",
     color: "senegal-red",
     to: "/services",
+    cta: "Consulter",
   },
   {
     icon: Send,
     label: "Demande en ligne",
-    description: "Demandez vos documents administratifs directement en ligne",
+    description: "Légalisation, attestations, recensement, indigence — demandez vos documents administratifs directement en ligne",
     color: "senegal-yellow",
     to: "/demande-document",
     highlight: true,
+    cta: "Faire une demande",
   },
   {
-    icon: Stamp,
-    label: "Autres Services",
-    description: "Légalisation, attestations, recensement, indigence",
+    icon: CalendarDays,
+    label: "Agenda des événements",
+    description: "Conseil municipal, cérémonies, campagnes citoyennes et rendez-vous de la commune",
     color: "neutral-600",
-    to: "/services",
+    to: "/agenda",
+    cta: "Voir l'agenda",
   },
 ];
 
@@ -72,7 +76,7 @@ export default function QuickAccess() {
                 <h3 className="text-xl font-serif font-bold text-neutral-800 mb-2">{item.label}</h3>
                 <p className="text-neutral-500 text-sm mb-4">{item.description}</p>
                 <span className="inline-flex items-center gap-1 text-sm font-medium text-senegal-green group-hover:gap-2 transition-all">
-                  {item.highlight ? "Faire une demande" : "Consulter"} <ArrowRight size={14} />
+                  {item.cta} <ArrowRight size={14} />
                 </span>
               </Link>
             );

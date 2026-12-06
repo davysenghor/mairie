@@ -10,6 +10,7 @@ import Accueil from "./pages/Accueil";
 const LaCommune = lazy(() => import("./pages/LaCommune"));
 const Services = lazy(() => import("./pages/Services"));
 const Actualites = lazy(() => import("./pages/Actualites"));
+const Agenda = lazy(() => import("./pages/Agenda"));
 const Contact = lazy(() => import("./pages/Contact"));
 const BoiteAIdees = lazy(() => import("./pages/BoiteAIdees"));
 const Documents = lazy(() => import("./pages/Documents"));
@@ -52,6 +53,7 @@ export default function App() {
                     <Route path="/services" element={<Services />} />
                     <Route path="/actualites" element={<Actualites />} />
                     <Route path="/actualites/:id" element={<Actualites />} />
+                    <Route path="/agenda" element={<Agenda />} />
                     <Route path="/contact" element={<Contact />} />
                     <Route path="/boite-a-idees" element={<BoiteAIdees />} />
                     <Route path="/documents" element={<Documents />} />

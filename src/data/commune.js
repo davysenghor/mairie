@@ -16,8 +16,8 @@ export const commune = {
   telephone2: "+221 77 612 34 58",
   email: "contact@mairie-tanaff.sn",
   horaires: [
-    { jour: "Lundi - Vendredi", heure: "08h00 - 13h00 / 15h00 - 17h30" },
-    { jour: "Samedi", heure: "09h00 - 12h00" },
+    { jour: "Lundi - Vendredi", heure: "08h00 - 13h00 / 15h00 - 17h00" },
+    { jour: "Samedi", heure: "Fermé (jour non ouvrable)" },
     { jour: "Dimanche", heure: "Fermé" },
   ],
   maire: {

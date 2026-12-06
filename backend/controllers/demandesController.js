@@ -314,7 +314,7 @@ exports.updateStatut = async (req, res) => {
       Promise.allSettled([
         envoyerSMS({
           to: demande.telephone,
-          message: `Mairie Tanaff: Votre ${demande.type_document} (${demande.numero_suivi}) est PRÊT. Venez le retirer à la mairie. Horaires: Lun-Ven 8h-17h30.`
+          message: `Mairie Tanaff: Votre ${demande.type_document} (${demande.numero_suivi}) est PRÊT. Venez le retirer à la mairie. Horaires: Lun-Ven 08h00-13h00 / 15h00-17h00, Sam fermé.`
         }),
         envoyerEmail({
           to: demande.email,
@@ -325,8 +325,8 @@ exports.updateStatut = async (req, res) => {
             <p><strong>Numéro de suivi :</strong> ${demande.numero_suivi}</p>
             <p>Vous pouvez venir le retirer à la mairie aux horaires d'ouverture :</p>
             <ul>
-              <li>Lundi - Vendredi : 08h00 - 13h00 / 15h00 - 17h30</li>
-              <li>Samedi : 09h00 - 12h00</li>
+              <li>Lundi - Vendredi : 08h00 - 13h00 / 15h00 - 17h00</li>
+              <li>Samedi : Fermé (jour non ouvrable)</li>
             </ul>
             <p>N'oubliez pas votre numéro de suivi et une pièce d'identité.</p>
             <hr>

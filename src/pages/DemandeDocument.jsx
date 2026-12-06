@@ -83,6 +83,19 @@ const TYPE_DOCUMENTS = [
       "Le signataire doit être présent (sauf si procuration)"
     ],
     description: "Authentification officielle de la signature apposée sur un document"
+  },
+  {
+    id: "recensement",
+    nom: "Recensement",
+    delai: "Immédiat (lors des périodes de recensement)",
+    cout: "Gratuit",
+    gratuit: true,
+    documents_requis: [
+      "Pièce d'identité ou extrait de naissance",
+      "Certificat de résidence",
+      "Photo d'identité récente"
+    ],
+    description: "Inscription au registre de recensement communal pour les citoyens âgés de 15 ans et plus"
   }
 ];
 

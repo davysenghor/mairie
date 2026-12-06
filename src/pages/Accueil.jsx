@@ -1,16 +1,18 @@
 import { Link } from "react-router-dom";
-import { Users, Map, TreePalm, Home, ArrowRight, Quote, Lightbulb, FileText } from "lucide-react";
+import { Users, Map, TreePalm, Home, ArrowRight, Quote, Lightbulb, FileText, CalendarDays, Clock, MapPin } from "lucide-react";
 import Hero from "../components/Hero";
 import QuickAccess from "../components/QuickAccess";
 import NewsCard from "../components/NewsCard";
 import LazyImage from "../components/LazyImage";
 import { commune } from "../data/commune";
 import { news } from "../data/news";
+import { agendaEvents } from "../data/agenda";
 
 const iconMap = { Users, Map, TreePalm, Home };
 
 export default function Accueil() {
   const recentNews = news.slice(0, 3);
+  const upcomingEvents = agendaEvents.slice(0, 3);
 
   return (
     <div>
@@ -110,8 +112,65 @@ export default function Accueil() {
         </div>
       </section>
 
+      {/* Agenda des événements */}
+      <section className="section-padding bg-white border-t border-neutral-100">
+        <div className="container-mairie">
+          <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
+            <div>
+              <h2 className="section-title">Agenda des événements</h2>
+              <p className="section-subtitle mb-0">Les prochains rendez-vous de la commune de Tanaff</p>
+            </div>
+            <Link
+              to="/agenda"
+              className="btn-secondary focus:outline-none focus:ring-2 focus:ring-senegal-green focus:ring-offset-2"
+              aria-label="Voir tout l'agenda des événements"
+            >
+              Tout l'agenda
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {upcomingEvents.map((evt) => (
+              <Link
+                key={evt.id}
+                to="/agenda"
+                className="card p-6 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between group"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <div className="w-12 h-12 rounded-xl bg-senegal-green text-white flex flex-col items-center justify-center flex-shrink-0">
+                      <span className="text-base font-bold leading-none">{evt.jour}</span>
+                      <span className="text-[10px] uppercase text-senegal-yellow">{evt.mois}</span>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-senegal-green/10 text-senegal-green text-xs font-medium">
+                      {evt.categorie}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-serif font-bold text-neutral-800 mb-2 group-hover:text-senegal-green transition-colors">
+                    {evt.titre}
+                  </h3>
+                  <p className="text-sm text-neutral-500 line-clamp-2 mb-4">{evt.description}</p>
+                </div>
+                <div className="pt-3 border-t border-neutral-100 space-y-1.5 text-xs text-neutral-500">
+                  <p className="flex items-center gap-1.5">
+                    <CalendarDays size={13} className="text-senegal-green" /> {evt.date}
+                  </p>
+                  <p className="flex items-center gap-1.5">
+                    <Clock size={13} className="text-senegal-green" /> {evt.horaire}
+                  </p>
+                  <p className="flex items-center gap-1.5">
+                    <MapPin size={13} className="text-senegal-green" /> {evt.lieu}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Boîte à idées + Documents CTA */}
-      <section className="section-padding bg-white">
+      <section className="section-padding bg-neutral-50">
         <div className="container-mairie">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 

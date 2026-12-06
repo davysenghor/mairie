@@ -79,7 +79,7 @@ export default function Contact() {
                         <div key={i} className="flex items-center justify-between text-sm border-b border-neutral-100 pb-2 last:border-0">
                           <span className="text-neutral-600 font-medium">{horaire.jour}</span>
                           <span className={`${
-                            horaire.heure === "Fermé"
+                            horaire.heure.startsWith("Fermé")
                               ? "text-senegal-red font-medium"
                               : "text-neutral-500"
                           }`}>

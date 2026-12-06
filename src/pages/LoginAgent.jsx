@@ -45,7 +45,7 @@ export default function LoginAgent() {
               <img 
                 src={asset("/images/logo-tanaff.jpg")} 
                 alt="Logo" 
-                className="w-16 h-16 rounded-full border-4 border-white"
+                className="w-20 h-20 rounded-full border-4 border-white"
               />
             </div>
             <h1 className="text-2xl font-bold text-center">{commune.nomComplet}</h1>

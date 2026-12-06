@@ -11,6 +11,7 @@ const navItems = [
   { path: "/commune", label: "La Commune" },
   { path: "/services", label: "Services" },
   { path: "/actualites", label: "Actualités" },
+  { path: "/agenda", label: "Agenda des événements" },
   { path: "/documents", label: "Documents" },
   { path: "/contact", label: "Contact" },
 ];
@@ -48,18 +49,18 @@ export default function Navbar() {
           </div>
           <div className="flex items-center gap-2">
             <SenegalFlag className="h-4 w-6" />
-            <span className="text-senegal-yellow font-medium">{commune.devise}</span>
+            <span className="text-senegal-yellow font-medium">République du Sénégal</span>
           </div>
         </div>
       </div>
 
       <nav className={`sticky top-0 z-50 bg-white shadow-md transition-all duration-300 ${scrolled ? "shadow-lg" : ""}`}>
         <div className="container-mairie">
-          <div className="flex items-center justify-between h-20 gap-2 sm:gap-4">
+          <div className="flex items-center justify-between h-20 sm:h-24 gap-2 sm:gap-3">
 
             {/* Logo */}
-            <NavLink to="/" className="flex items-center gap-2 sm:gap-3 group min-w-0 lg:flex-shrink-0">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0">
+            <NavLink to="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0 lg:flex-shrink-0">
+              <div className="w-12 h-12 sm:w-16 sm:h-16 flex-shrink-0">
                 <img
                   src={asset("/images/logo-tanaff.jpg")}
                   alt="Logo Commune de Tanaff"
@@ -70,7 +71,7 @@ export default function Navbar() {
                 <h1 className="text-sm sm:text-lg font-serif font-bold text-senegal-green leading-tight truncate">
                   {commune.nomComplet}
                 </h1>
-                <p className="text-[11px] sm:text-xs text-neutral-500 truncate">Région de {commune.region}, Sénégal</p>
+                <p className="text-[11px] sm:text-xs text-neutral-500 truncate">Hôtel de Ville, Sénégal</p>
               </div>
             </NavLink>
 
@@ -81,7 +82,7 @@ export default function Navbar() {
                   key={item.path}
                   to={item.path}
                   className={({ isActive }) =>
-                    `px-3 py-2 rounded-lg font-medium text-sm transition-all duration-200 whitespace-nowrap ${
+                    `px-2.5 py-2 rounded-lg font-medium text-xs xl:text-sm transition-all duration-200 whitespace-nowrap ${
                       isActive
                         ? "text-senegal-green bg-senegal-green/10"
                         : "text-neutral-600 hover:text-senegal-green hover:bg-neutral-100"

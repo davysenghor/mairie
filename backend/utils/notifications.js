@@ -139,8 +139,8 @@ exports.notifierDocumentPret = async (demande) => {
               <p><strong>Adresse :</strong> Hôtel de Ville, Quartier Mansacounda, Tanaff</p>
               <p><strong>Horaires :</strong></p>
               <ul style="margin: 5px 0;">
-                <li>Lundi - Vendredi : 08h00 - 13h00 / 15h00 - 17h30</li>
-                <li>Samedi : 09h00 - 12h00</li>
+                <li>Lundi - Vendredi : 08h00 - 13h00 / 15h00 - 17h00</li>
+                <li>Samedi : Fermé (jour non ouvrable)</li>
                 <li>Dimanche : Fermé</li>
               </ul>
               <p><strong>Documents à apporter :</strong></p>
@@ -164,7 +164,7 @@ exports.notifierDocumentPret = async (demande) => {
     // SMS
     await exports.envoyerSMS({
       to: demande.telephone,
-      message: `Mairie Tanaff: Votre ${demande.type_document} (${demande.numero_suivi}) est PRÊT. Venez le retirer à la mairie. Horaires: Lun-Ven 8h-17h30, Sam 9h-12h. Info: +221 33 994 10 15`
+      message: `Mairie Tanaff: Votre ${demande.type_document} (${demande.numero_suivi}) est PRÊT. Venez le retirer à la mairie. Horaires: Lun-Ven 08h00-13h00 / 15h00-17h00, Sam fermé. Info: +221 33 994 10 15`
     });
 
     return { success: true };
