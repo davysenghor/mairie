@@ -7,11 +7,15 @@ import { asset } from "../utils/asset";
 const satelliteSlides = [
   {
     src: "/images/tanaff-sat-1.jpg",
-    titre: "Vue satellite 1 — Commune de Tanaff et Bolong",
+    titre: "Commune de Tanaff — Vue 1",
+  },
+  {
+    src: "/images/tanaff-sat-2.jpg",
+    titre: "Commune de Tanaff — Vue 2",
   },
   {
     src: "/images/tanaff-sat-3.jpg",
-    titre: "Vue satellite 3 — Centre-ville de Tanaff",
+    titre: "Commune de Tanaff — Vue 3",
   },
 ];
 
