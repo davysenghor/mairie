@@ -60,7 +60,7 @@ export default function Navbar() {
 
             {/* Logo */}
             <NavLink to="/" className="flex items-center gap-2 sm:gap-3 group min-w-0 lg:flex-shrink-0">
-              <div className="w-14 h-14 sm:w-20 sm:h-20 lg:w-24 lg:h-24 flex-shrink-0">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 flex-shrink-0">
                 <img
                   src={asset("/images/logo-tanaff.jpg")}
                   alt="Logo Commune de Tanaff"

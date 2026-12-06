@@ -21,23 +21,19 @@ const satelliteSlides = [
 
 export default function Hero() {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
-    if (isPaused) return;
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % satelliteSlides.length);
-    }, 6000);
+    }, 5000);
     return () => clearInterval(timer);
-  }, [isPaused]);
+  }, []);
 
   const prevSlide = () => {
-    setIsPaused(true);
     setCurrentSlide((prev) => (prev - 1 + satelliteSlides.length) % satelliteSlides.length);
   };
 
   const nextSlide = () => {
-    setIsPaused(true);
     setCurrentSlide((prev) => (prev + 1) % satelliteSlides.length);
   };
 
@@ -45,8 +41,6 @@ export default function Hero() {
     <section
       className="relative min-h-[560px] lg:min-h-[640px] flex items-center overflow-hidden bg-neutral-900"
       aria-label="Section principale - Bienvenue à Tanaff"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
     >
       {/* Arrière-plan : carrousel d'images satellites de la ville de Tanaff */}
       <div className="absolute inset-0 z-0">
@@ -140,7 +134,6 @@ export default function Hero() {
                   key={slide.src}
                   type="button"
                   onClick={() => {
-                    setIsPaused(true);
                     setCurrentSlide(index);
                   }}
                   aria-label={`Afficher ${slide.titre}`}
