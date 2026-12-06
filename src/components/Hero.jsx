@@ -10,10 +10,6 @@ const satelliteSlides = [
     titre: "Vue satellite 1 — Commune de Tanaff et Bolong",
   },
   {
-    src: "/images/tanaff-sat-2.jpg",
-    titre: "Vue satellite 2 — Entrée et pont de Tanaff",
-  },
-  {
     src: "/images/tanaff-sat-3.jpg",
     titre: "Vue satellite 3 — Centre-ville de Tanaff",
   },

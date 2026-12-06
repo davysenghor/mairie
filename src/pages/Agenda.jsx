@@ -19,7 +19,7 @@ export default function Agenda() {
       <section className="relative h-64 md:h-72 flex items-center overflow-hidden bg-neutral-900">
         <div className="absolute inset-0 z-0">
           <img
-            src={asset("/images/tanaff-sat-2.jpg")}
+            src={asset("/images/tanaff-sat-1.jpg")}
             alt="Vue satellite de Tanaff - Agenda des événements"
             className="w-full h-full object-cover"
           />
