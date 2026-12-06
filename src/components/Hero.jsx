@@ -83,9 +83,9 @@ export default function Hero() {
 
       <div className="container-mairie relative z-10 py-20 md:py-28 sm:px-14 lg:px-16">
         <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 mb-6 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20">
-            <SenegalFlag className="h-3.5 w-6" rounded="rounded-sm" />
-            <span className="text-white text-sm font-medium">République du Sénégal</span>
+          <div className="inline-flex items-center gap-2 mb-6 px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/20">
+            <SenegalFlag className="h-4 w-7" rounded="rounded-sm" />
+            <span className="text-white text-lg md:text-xl font-bold">Bienvenue à Tanaff</span>
           </div>
 
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-white leading-tight mb-6 animate-fade-in-up">
