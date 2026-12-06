@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronLeft, ChevronRight, Satellite } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import SenegalFlag from "./SenegalFlag";
 import { asset } from "../utils/asset";
 
@@ -122,14 +122,9 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Contrôleur du carrousel satellite (légende + flèches mobiles + indicateurs) */}
+      {/* Contrôleur du carrousel satellite (indicateurs + flèches mobiles) */}
       <div className="absolute bottom-5 left-0 right-0 z-20">
-        <div className="container-mairie flex items-center justify-between gap-3 flex-wrap">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-sm border border-white/15 text-xs text-white/90">
-            <Satellite size={14} className="text-senegal-yellow flex-shrink-0" />
-            <span>{satelliteSlides[currentSlide].titre}</span>
-          </div>
-
+        <div className="container-mairie flex items-center justify-end">
           <div className="flex items-center gap-2 bg-black/45 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/15">
             <button
               type="button"
