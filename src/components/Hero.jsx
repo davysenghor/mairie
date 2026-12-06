@@ -88,10 +88,6 @@ export default function Hero() {
             <span className="text-white text-lg md:text-xl font-bold">Bienvenue à Tanaff</span>
           </div>
 
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-white leading-tight mb-6 animate-fade-in-up">
-            Bienvenue à Tanaff
-          </h1>
-
           <p className="text-white/85 text-base md:text-lg leading-relaxed mb-8 max-w-xl">
             L'administration communale au service du citoyen. Accédez aux services administratifs, consultez les actualités et restez informé de la vie de votre commune.
           </p>
