@@ -7,19 +7,15 @@ import { asset } from "../utils/asset";
 const satelliteSlides = [
   {
     src: "/images/tanaff-sat-1.jpg",
-    titre: "Vue satellite — Centre de Tanaff & RN6",
+    titre: "Vue satellite 1 — Commune de Tanaff et Bolong",
   },
   {
     src: "/images/tanaff-sat-2.jpg",
-    titre: "Vue satellite — Ensemble de la commune",
+    titre: "Vue satellite 2 — Entrée et pont de Tanaff",
   },
   {
     src: "/images/tanaff-sat-3.jpg",
-    titre: "Vue satellite — Pont sur le Bolong de Tanaff",
-  },
-  {
-    src: "/images/tanaff-sat-4.jpg",
-    titre: "Vue satellite — Territoire communal et vallée",
+    titre: "Vue satellite 3 — Centre-ville de Tanaff",
   },
 ];
 
