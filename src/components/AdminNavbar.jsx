@@ -1,4 +1,4 @@
-import { LogOut, User, FileText, Users } from "lucide-react";
+import { LogOut, User, FileText, Users, Newspaper, Calendar } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { commune } from "../data/commune";
@@ -40,6 +40,34 @@ export default function AdminNavbar() {
             >
               <Users size={18} />
               <span className="hidden md:inline">Demandes</span>
+            </NavLink>
+
+            <NavLink
+              to="/admin/actualites"
+              className={({ isActive }) =>
+                `flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
+                  isActive
+                    ? "bg-senegal-green text-white"
+                    : "text-gray-700 hover:bg-gray-100"
+                }`
+              }
+            >
+              <Newspaper size={18} />
+              <span className="hidden md:inline">Actualités</span>
+            </NavLink>
+
+            <NavLink
+              to="/admin/agenda"
+              className={({ isActive }) =>
+                `flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
+                  isActive
+                    ? "bg-senegal-green text-white"
+                    : "text-gray-700 hover:bg-gray-100"
+                }`
+              }
+            >
+              <Calendar size={18} />
+              <span className="hidden md:inline">Agenda</span>
             </NavLink>
 
             <NavLink
