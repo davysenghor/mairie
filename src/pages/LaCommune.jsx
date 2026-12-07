@@ -50,27 +50,7 @@ export default function LaCommune() {
                   Fondée vers 1840 par Moussa Doussou Kouyate venu de Sikasso (Mali), Tanaff fut d'abord Chef-lieu de Communauté rurale en 1978, puis érigée en <strong>Commune de plein exercice par le décret 2008-748 du 10 juillet 2008</strong>, à la suite de la création de la région de Sédhiou. Sa population est estimée à 6 683 habitants (RGPHAE 2023), dont 52% d'hommes. <br />Elle est constitée par toutes les ethnies du Sénégal et des pays limitrophes.
                 </p>
               </div>
-
-              <div className="grid grid-cols-2 gap-4 mt-8">
-                <div className="bg-neutral-50 rounded-lg p-4 border border-neutral-200">
-                  <p className="text-xs text-neutral-400 uppercase tracking-wide">Région</p>
-                  <p className="text-lg font-serif font-semibold text-neutral-800">{commune.region}</p>
-                </div>
-                <div className="bg-neutral-50 rounded-lg p-4 border border-neutral-200">
-                  <p className="text-xs text-neutral-400 uppercase tracking-wide">Département</p>
-                  <p className="text-lg font-serif font-semibold text-neutral-800">{commune.departement}</p>
-                </div>
-                <div className="bg-neutral-50 rounded-lg p-4 border border-neutral-200">
-                  <p className="text-xs text-neutral-400 uppercase tracking-wide">Arrondissement</p>
-                  <p className="text-lg font-serif font-semibold text-neutral-800">{commune.arrondissement}</p>
-                </div>
-                <div className="bg-neutral-50 rounded-lg p-4 border border-neutral-200">
-                  <p className="text-xs text-neutral-400 uppercase tracking-wide">Création</p>
-                  <p className="text-lg font-serif font-semibold text-neutral-800">{commune.creation}</p>
-                </div>
-              </div>
             </div>
-
             <div className="relative">
               <div className="rounded-2xl overflow-hidden shadow-xl border-4 border-white">
                 <div className="relative">

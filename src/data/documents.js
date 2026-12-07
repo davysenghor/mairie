@@ -130,7 +130,7 @@ export const documentsOfficiels = [
   },
   {
     id: 2,
-    titre: "Règlement Intérieur du Conseil Municipal",
+    titre: "Organisation et fonctionnement",
     categorie: "Gouvernance",
     description:
       "Texte régissant le fonctionnement interne du conseil municipal de Tanaff : convocation, quorum, vote, commissions permanentes.",
