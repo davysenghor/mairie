@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Calendar, ArrowLeft, ArrowRight, Tag, Share2, Filter } from "lucide-react";
 import { news } from "../data/news";
@@ -7,9 +7,22 @@ import { asset } from "../utils/asset";
 
 function NewsList() {
   const [filter, setFilter] = useState("Tous");
+  const [allNews, setAllNews] = useState([]);
+
+  useEffect(() => {
+    // Charger les actualités de l'admin depuis localStorage
+    const adminNews = JSON.parse(localStorage.getItem('actualites_publiques') || '[]');
+    
+    // Filtrer seulement les actualités visibles
+    const visibleAdminNews = adminNews.filter(actu => actu.visible !== false);
+    
+    // Combiner avec les actualités statiques
+    const combined = [...visibleAdminNews, ...news];
+    setAllNews(combined);
+  }, []);
   
-  const categories = ["Tous", ...new Set(news.map((n) => n.categorie))];
-  const filtered = filter === "Tous" ? news : news.filter((n) => n.categorie === filter);
+  const categories = ["Tous", ...new Set(allNews.map((n) => n.categorie))];
+  const filtered = filter === "Tous" ? allNews : allNews.filter((n) => n.categorie === filter);
 
   return (
     <div className="bg-neutral-50">
@@ -37,14 +50,14 @@ function NewsList() {
 
       <section className="section-padding">
         <div className="container-mairie">
-          {filter === "Tous" && (
+          {filter === "Tous" && allNews.length > 0 && (
             <div className="mb-12">
               <h2 className="text-xl font-serif font-bold text-neutral-800 mb-6">À la une</h2>
               <article className="card overflow-hidden lg:flex hover:shadow-2xl transition-all duration-300 group">
                 <div className="lg:w-1/2 h-64 lg:h-auto overflow-hidden">
                   <LazyImage
-                    src={news[0].image}
-                    alt={news[0].titre}
+                    src={allNews[0].image}
+                    alt={allNews[0].titre}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     containerClassName="h-full"
                   />
@@ -53,21 +66,21 @@ function NewsList() {
                   <div className="flex items-center gap-2 mb-3">
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-senegal-green/10 text-senegal-green text-xs font-medium">
                       <Tag size={10} aria-hidden="true" />
-                      {news[0].categorie}
+                      {allNews[0].categorie}
                     </span>
                     <span className="text-xs text-neutral-400 flex items-center gap-1">
                       <Calendar size={10} aria-hidden="true" />
-                      <time dateTime={news[0].date}>{news[0].date}</time>
+                      <time dateTime={allNews[0].date}>{allNews[0].date}</time>
                     </span>
                   </div>
                   <h3 className="text-xl md:text-2xl font-serif font-bold text-neutral-800 mb-3 group-hover:text-senegal-green transition-colors">
-                    {news[0].titre}
+                    {allNews[0].titre}
                   </h3>
-                  <p className="text-sm text-neutral-600 leading-relaxed mb-4 line-clamp-3">{news[0].extrait}</p>
+                  <p className="text-sm text-neutral-600 leading-relaxed mb-4 line-clamp-3">{allNews[0].extrait}</p>
                   <Link
-                    to={`/actualites/${news[0].id}`}
+                    to={`/actualites/${allNews[0].id}`}
                     className="inline-flex items-center gap-1 text-sm font-medium text-senegal-green group-hover:gap-2 transition-all"
-                    aria-label={`Lire l'article complet : ${news[0].titre}`}
+                    aria-label={`Lire l'article complet : ${allNews[0].titre}`}
                   >
                     Lire la suite <ArrowRight size={14} aria-hidden="true" />
                   </Link>
