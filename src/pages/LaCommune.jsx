@@ -149,27 +149,47 @@ export default function LaCommune() {
             <p className="section-subtitle">Les élus au service de la commune de Tanaff</p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" role="list">
-            {conseilMunicipal.map((membre, i) => (
-              <article 
-                key={i} 
-                className="card text-center group hover:-translate-y-1 transition-all duration-300"
-                role="listitem"
-              >
-                <div className="aspect-square overflow-hidden">
-                  <LazyImage
-                    src={membre.photo}
-                    alt={`Photo de ${membre.nom}, ${membre.role}`}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    containerClassName="h-full"
-                  />
+          {/* Photo du Maire en haut */}
+          <div className="flex justify-center mb-12">
+            <div className="max-w-sm w-full">
+              <div className="relative">
+                <div className="absolute -top-3 -left-3 w-full h-full rounded-2xl border-2 border-senegal-green/20" aria-hidden="true" />
+                <LazyImage
+                  src={commune.maire.photo}
+                  alt={`Portrait de ${commune.maire.nom}, ${commune.maire.fonction}`}
+                  className="relative rounded-2xl shadow-lg w-full object-cover aspect-[3/4]"
+                  containerClassName="relative"
+                />
+              </div>
+              <div className="mt-4 text-center bg-senegal-green/5 rounded-lg p-4 border border-senegal-green/20">
+                <p className="font-serif font-bold text-neutral-800 text-lg">{commune.maire.nom}</p>
+                <p className="text-sm text-senegal-green font-medium mt-1">{commune.maire.fonction}</p>
+                <p className="text-xs text-neutral-500 mt-1">Mandat {commune.maire.mandat}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Liste des membres du conseil municipal */}
+          <div className="max-w-4xl mx-auto">
+            <h3 className="text-xl font-serif font-bold text-neutral-800 mb-6 text-center">
+              Membres du Conseil Municipal
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {conseilMunicipal.map((membre, i) => (
+                <div 
+                  key={i} 
+                  className="flex items-center gap-4 p-4 bg-neutral-50 rounded-lg border border-neutral-200 hover:border-senegal-green/40 hover:bg-white transition-all duration-200"
+                >
+                  <div className="w-10 h-10 rounded-full bg-senegal-green/10 flex items-center justify-center flex-shrink-0">
+                    <Users size={20} className="text-senegal-green" />
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-neutral-800 text-sm">{membre.nom}</h4>
+                    <p className="text-xs text-senegal-green font-medium mt-0.5">{membre.role}</p>
+                  </div>
                 </div>
-                <div className="p-4">
-                  <h4 className="font-serif font-bold text-neutral-800 text-sm md:text-base">{membre.nom}</h4>
-                  <p className="text-xs text-senegal-green font-medium mt-1">{membre.role}</p>
-                </div>
-              </article>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </section>
