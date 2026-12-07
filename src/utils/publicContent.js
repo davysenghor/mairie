@@ -1,4 +1,3 @@
-import { news } from "../data/news";
 import { agendaEvents } from "../data/agenda";
 
 function readStorageArray(key) {
@@ -12,14 +11,12 @@ function readStorageArray(key) {
 }
 
 export function getPublicNews() {
-  const adminNews = readStorageArray("actualites_publiques")
+  return readStorageArray("actualites_publiques")
     .filter((item) => item && item.visible !== false)
     .map((item) => ({
       ...item,
       image: item.image || "/images/tanaff-hero.jpg",
     }));
-
-  return [...adminNews, ...news];
 }
 
 function normalizeEvent(evt) {

@@ -101,13 +101,19 @@ export default function Accueil() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" role="list">
-            {recentNews.map((article) => (
-              <div key={article.id} role="listitem">
-                <NewsCard article={article} />
-              </div>
-            ))}
-          </div>
+          {recentNews.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" role="list">
+              {recentNews.map((article) => (
+                <div key={article.id} role="listitem">
+                  <NewsCard article={article} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-white rounded-2xl border border-neutral-200 p-10 text-center text-neutral-500">
+              Aucune actualité publiée pour le moment.
+            </div>
+          )}
         </div>
       </section>
 

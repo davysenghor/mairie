@@ -78,6 +78,7 @@ function NewsList() {
           )}
 
           {/* Section des filtres avec accessibilité améliorée */}
+          {allNews.length > 0 && (
           <div className="mb-8" role="region" aria-label="Filtres des actualités">
             <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
               <div className="flex items-center gap-2">
@@ -114,6 +115,7 @@ function NewsList() {
               ))}
             </div>
           </div>
+          )}
 
           {/* Liste des articles avec accessibilité */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" role="list">
@@ -167,18 +169,22 @@ function NewsList() {
                 <Filter size={32} className="text-neutral-400" aria-hidden="true" />
               </div>
               <h3 className="text-xl font-serif font-bold text-neutral-800 mb-2">
-                Aucune actualité trouvée
+                {allNews.length === 0 ? "Aucune actualité publiée" : "Aucune actualité trouvée"}
               </h3>
               <p className="text-neutral-500 mb-6">
-                Aucun article ne correspond à cette catégorie.
+                {allNews.length === 0
+                  ? "Les actualités ajoutées depuis l'espace administration apparaîtront ici."
+                  : "Aucun article ne correspond à cette catégorie."}
               </p>
-              <button
-                onClick={() => setFilter("Tous")}
-                className="btn-primary"
-                aria-label="Réinitialiser les filtres pour afficher toutes les actualités"
-              >
-                Voir toutes les actualités
-              </button>
+              {allNews.length > 0 && (
+                <button
+                  onClick={() => setFilter("Tous")}
+                  className="btn-primary"
+                  aria-label="Réinitialiser les filtres pour afficher toutes les actualités"
+                >
+                  Voir toutes les actualités
+                </button>
+              )}
             </div>
           )}
         </div>
