@@ -56,6 +56,30 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     try {
+      // MODE TEST LOCAL - Connexion sans backend
+      if (email === 'admin@tanaff.sn' && password === 'admin123') {
+        const fakeAgent = {
+          id: 1,
+          nom_complet: 'Administrateur Test',
+          nom: 'Admin Test',
+          email: 'admin@tanaff.sn',
+          role: 'administrateur'
+        };
+        const fakeToken = 'test-token-' + Date.now();
+        
+        localStorage.setItem('authToken', fakeToken);
+        setToken(fakeToken);
+        setAgent(fakeAgent);
+        setPermissions({
+          gerer_demandes: true,
+          gerer_documents: true,
+          gerer_agents: true
+        });
+        
+        return { success: true };
+      }
+
+      // Essayer avec le backend réel
       const response = await fetch(`${API_URL}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -64,7 +88,7 @@ export function AuthProvider({ children }) {
 
       if (!response.ok) {
         const data = await response.json();
-        throw new Error(data.error || 'Erreur de connexion');
+        throw new Error(data.error || 'Identifiants incorrects');
       }
 
       const data = await response.json();

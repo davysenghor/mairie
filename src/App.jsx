@@ -1,8 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
-import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
+import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AuthProvider } from "./contexts/AuthContext";
 import Accueil from "./pages/Accueil";
@@ -34,45 +33,31 @@ function PageLoader() {
 export default function App() {
   return (
     <AuthProvider>
+      <ScrollToTop />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Route de login sans layout */}
           <Route path="/agent/login" element={<LoginAgent />} />
           
-          {/* Route admin principale - Page unique de gestion */}
+          {/* Routes admin sans layout public */}
           <Route path="/admin" element={<ProtectedRoute><AdminPanel /></ProtectedRoute>} />
-          
-          {/* Routes admin secondaires pour la gestion détaillée */}
           <Route path="/admin/dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
           <Route path="/admin/documents" element={<ProtectedRoute><AdminDocuments /></ProtectedRoute>} />
           <Route path="/admin/actualites" element={<ProtectedRoute><AdminActualites /></ProtectedRoute>} />
           <Route path="/admin/agenda" element={<ProtectedRoute><AdminAgenda /></ProtectedRoute>} />
           
           {/* Routes publiques avec layout (Navbar + Footer) */}
-          <Route path="/*" element={
-            <div className="min-h-screen flex flex-col">
-              <ScrollToTop />
-              <Navbar />
-              <main className="flex-grow">
-                <Suspense fallback={<PageLoader />}>
-                  <Routes>
-                    <Route path="/" element={<Accueil />} />
-                    <Route path="/commune" element={<LaCommune />} />
-                    <Route path="/services" element={<Services />} />
-                    <Route path="/actualites" element={<Actualites />} />
-                    <Route path="/actualites/:id" element={<Actualites />} />
-                    <Route path="/agenda" element={<Agenda />} />
-                    <Route path="/contact" element={<Contact />} />
-                    <Route path="/boite-a-idees" element={<BoiteAIdees />} />
-                    <Route path="/documents" element={<Documents />} />
-                    <Route path="/demande-document" element={<DemandeDocument />} />
-                    <Route path="/suivre-demande" element={<SuivreDemande />} />
-                  </Routes>
-                </Suspense>
-              </main>
-              <Footer />
-            </div>
-          } />
+          <Route path="/" element={<Layout><Accueil /></Layout>} />
+          <Route path="/commune" element={<Layout><LaCommune /></Layout>} />
+          <Route path="/services" element={<Layout><Services /></Layout>} />
+          <Route path="/actualites" element={<Layout><Actualites /></Layout>} />
+          <Route path="/actualites/:id" element={<Layout><Actualites /></Layout>} />
+          <Route path="/agenda" element={<Layout><Agenda /></Layout>} />
+          <Route path="/contact" element={<Layout><Contact /></Layout>} />
+          <Route path="/boite-a-idees" element={<Layout><BoiteAIdees /></Layout>} />
+          <Route path="/documents" element={<Layout><Documents /></Layout>} />
+          <Route path="/demande-document" element={<Layout><DemandeDocument /></Layout>} />
+          <Route path="/suivre-demande" element={<Layout><SuivreDemande /></Layout>} />
         </Routes>
       </Suspense>
     </AuthProvider>
