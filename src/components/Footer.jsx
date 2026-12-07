@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { MapPin, Phone, Mail, Clock, ArrowRight, Lightbulb, Shield } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, ArrowRight, Lightbulb } from "lucide-react";
 import { commune } from "../data/commune";
 import SenegalFlag from "./SenegalFlag";
 import { asset } from "../utils/asset";
@@ -61,11 +61,6 @@ export default function Footer() {
               <li>
                 <Link to="/suivre-demande" className="flex items-center gap-2 hover:text-senegal-yellow transition-colors">
                   <ArrowRight size={12} /> Suivre ma demande
-                </Link>
-              </li>
-              <li>
-                <Link to="/agent/login" className="flex items-center gap-2 text-neutral-400 hover:text-senegal-yellow transition-colors">
-                  <Shield size={12} /> Espace Agent
                 </Link>
               </li>
             </ul>

@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { Menu, X, Phone, MapPin, Lightbulb, Shield, LogOut } from "lucide-react";
-import { useAuth } from "../contexts/AuthContext";
+import { Menu, X, Phone, MapPin, Lightbulb } from "lucide-react";
 import { commune } from "../data/commune";
 import SenegalFlag from "./SenegalFlag";
 import { asset } from "../utils/asset";
@@ -20,7 +19,6 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
-  const { isAuthenticated, agent, logout } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10);
