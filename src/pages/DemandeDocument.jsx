@@ -234,7 +234,9 @@ export default function DemandeDocument() {
     lieu_naissance: "",
     adresse: "",
     quartier: "",
-    motif: "",
+    type_demandeur: "", // "propre" ou "autre_personne"
+    numero_registre: "",
+    annee_registre: "",
     mode_paiement: "",
     mode_retrait: "mairie" // mairie ou livraison
   });
@@ -306,6 +308,22 @@ export default function DemandeDocument() {
       nouvellesErreurs.email = "Email invalide";
     }
     if (!formData.quartier) nouvellesErreurs.quartier = "Le quartier est requis";
+
+    // Validation pour acte de naissance
+    if (formData.type_document === "acte_naissance" || formData.type_document === "extrait_naissance") {
+      if (!formData.type_demandeur) {
+        nouvellesErreurs.type_demandeur = "Veuillez sélectionner le type de demande";
+      }
+      if (formData.type_demandeur && !formData.numero_registre.trim()) {
+        nouvellesErreurs.numero_registre = "Le numéro de registre est requis";
+      }
+      if (formData.type_demandeur && !formData.annee_registre.trim()) {
+        nouvellesErreurs.annee_registre = "L'année du registre est requise";
+      }
+      if (formData.annee_registre && !/^\d{4}$/.test(formData.annee_registre)) {
+        nouvellesErreurs.annee_registre = "Format invalide (4 chiffres attendus)";
+      }
+    }
 
     if (Object.keys(nouvellesErreurs).length > 0) {
       setErreurs(nouvellesErreurs);
@@ -690,20 +708,94 @@ export default function DemandeDocument() {
                     </div>
                   </div>
 
-                  {/* Motif de la demande */}
-                  <div>
-                    <label className="block text-sm font-medium text-neutral-700 mb-2">
-                      Motif de la demande (optionnel)
-                    </label>
-                    <textarea
-                      name="motif"
-                      value={formData.motif}
-                      onChange={handleInputChange}
-                      placeholder="Pourquoi avez-vous besoin de ce document ?"
-                      rows="3"
-                      className="w-full px-4 py-3 border-2 border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-senegal-green focus:border-transparent resize-none"
-                    />
-                  </div>
+                  {/* Type de demandeur - Pour acte de naissance uniquement */}
+                  {(formData.type_document === "acte_naissance" || formData.type_document === "extrait_naissance") && (
+                    <div className="col-span-2 space-y-4 p-5 bg-senegal-green/5 border-2 border-senegal-green/20 rounded-xl">
+                      <label className="block text-sm font-medium text-neutral-700 mb-3">
+                        Type de demande <span className="text-red-500">*</span>
+                      </label>
+                      
+                      <div className="space-y-3">
+                        <label className="flex items-start gap-3 p-4 border-2 border-neutral-200 rounded-lg cursor-pointer hover:border-senegal-green hover:bg-white transition-all">
+                          <input
+                            type="radio"
+                            name="type_demandeur"
+                            value="propre"
+                            checked={formData.type_demandeur === "propre"}
+                            onChange={handleInputChange}
+                            className="mt-1 w-4 h-4 text-senegal-green focus:ring-senegal-green"
+                          />
+                          <div className="flex-1">
+                            <span className="font-medium text-neutral-800">Vous demandez votre propre acte de naissance</span>
+                            <p className="text-xs text-neutral-500 mt-1">Vous êtes la personne concernée par cet acte</p>
+                          </div>
+                        </label>
+
+                        <label className="flex items-start gap-3 p-4 border-2 border-neutral-200 rounded-lg cursor-pointer hover:border-senegal-green hover:bg-white transition-all">
+                          <input
+                            type="radio"
+                            name="type_demandeur"
+                            value="autre_personne"
+                            checked={formData.type_demandeur === "autre_personne"}
+                            onChange={handleInputChange}
+                            className="mt-1 w-4 h-4 text-senegal-green focus:ring-senegal-green"
+                          />
+                          <div className="flex-1">
+                            <span className="font-medium text-neutral-800">Vous demandez l'acte de naissance d'une autre personne</span>
+                            <p className="text-xs text-neutral-500 mt-1">Vous agissez pour le compte d'un tiers</p>
+                          </div>
+                        </label>
+                      </div>
+
+                      {/* Champs conditionnels - Numéro et année de registre */}
+                      {formData.type_demandeur && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4 border-t border-senegal-green/20">
+                          <div>
+                            <label className="block text-sm font-medium text-neutral-700 mb-2">
+                              Numéro de registre <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              name="numero_registre"
+                              value={formData.numero_registre}
+                              onChange={handleInputChange}
+                              placeholder="Ex: 123"
+                              className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-senegal-green focus:border-transparent ${
+                                erreurs.numero_registre ? "border-red-500" : "border-neutral-200"
+                              }`}
+                            />
+                            {erreurs.numero_registre && (
+                              <p className="text-red-600 text-sm mt-1">{erreurs.numero_registre}</p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-neutral-700 mb-2">
+                              Année du registre <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              name="annee_registre"
+                              value={formData.annee_registre}
+                              onChange={handleInputChange}
+                              placeholder="Ex: 1990"
+                              maxLength="4"
+                              className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-senegal-green focus:border-transparent ${
+                                erreurs.annee_registre ? "border-red-500" : "border-neutral-200"
+                              }`}
+                            />
+                            {erreurs.annee_registre && (
+                              <p className="text-red-600 text-sm mt-1">{erreurs.annee_registre}</p>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {erreurs.type_demandeur && (
+                        <p className="text-red-600 text-sm mt-2">{erreurs.type_demandeur}</p>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex gap-4 mt-8">
@@ -898,7 +990,9 @@ export default function DemandeDocument() {
                         lieu_naissance: "",
                         adresse: "",
                         quartier: "",
-                        motif: "",
+                        type_demandeur: "",
+                        numero_registre: "",
+                        annee_registre: "",
                         mode_paiement: "",
                         mode_retrait: "mairie"
                       });
