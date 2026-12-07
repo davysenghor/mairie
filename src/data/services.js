@@ -65,6 +65,7 @@ export const services = [
         ],
         delai: "30 à 60 jours (dépend du tribunal de Sédhiou)",
         cout: "2 000 FCFA + frais de greffe",
+        enLigne: false,
       },
     ],
   },

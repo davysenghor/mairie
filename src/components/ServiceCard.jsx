@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { FileText, CheckCircle2, Clock, Coins, ChevronDown, ChevronUp } from "lucide-react";
+import { Link } from "react-router-dom";
+import { FileText, CheckCircle2, Clock, Coins, ChevronDown, ChevronUp, Send } from "lucide-react";
 
 export default function ServiceCard({ service }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -61,6 +62,18 @@ export default function ServiceCard({ service }) {
                 </div>
               </div>
             </div>
+
+            {service.enLigne !== false && (
+              <div className="pt-4 mt-4 border-t border-neutral-200">
+                <Link
+                  to={`/demande-document?service=${encodeURIComponent(service.nom)}`}
+                  className="inline-flex items-center justify-center gap-2 w-full px-6 py-3 bg-senegal-green text-white font-semibold rounded-xl hover:bg-senegal-green/90 transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5"
+                >
+                  <Send size={18} />
+                  Faire une demande en ligne
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       )}

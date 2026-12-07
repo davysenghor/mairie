@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { 
   FileText, 
   Upload, 
@@ -20,6 +20,19 @@ import { creerDemande } from "../config/api";
 
 const TYPE_DOCUMENTS = [
   {
+    id: "acte_naissance",
+    nom: "Acte de naissance",
+    delai: "3 à 5 jours ouvrables",
+    cout: "1 000 FCFA",
+    gratuit: false,
+    documents_requis: [
+      "Pièce d'identité du déclarant",
+      "Certificat de naissance ou jugement supplétif",
+      "Fiche de renseignement dûment remplie"
+    ],
+    description: "Document officiel attestant de la naissance d'une personne"
+  },
+  {
     id: "extrait_naissance",
     nom: "Extrait de naissance",
     delai: "3 à 5 jours ouvrables",
@@ -33,6 +46,34 @@ const TYPE_DOCUMENTS = [
     description: "Document officiel attestant de la naissance d'une personne"
   },
   {
+    id: "acte_mariage",
+    nom: "Acte de mariage",
+    delai: "5 à 7 jours ouvrables",
+    cout: "2 000 FCFA",
+    gratuit: false,
+    documents_requis: [
+      "Pièces d'identité des deux conjoints",
+      "Certificat de célibat ou de résidence",
+      "Copie de l'acte de naissance des conjoints",
+      "Déclaration conjointe de mariage"
+    ],
+    description: "Document officiel constatant l'union civile entre deux personnes"
+  },
+  {
+    id: "acte_deces",
+    nom: "Acte de décès",
+    delai: "24 à 48 heures",
+    cout: "Gratuit",
+    gratuit: true,
+    documents_requis: [
+      "Pièce d'identité du déclarant",
+      "Certificat de décès délivré par un médecin",
+      "Pièce d'identité du défunt (si disponible)",
+      "Fiche de renseignement sur le défunt"
+    ],
+    description: "Document officiel attestant du décès d'une personne"
+  },
+  {
     id: "certificat_residence",
     nom: "Certificat de résidence",
     delai: "2 à 3 jours ouvrables",
@@ -44,6 +85,77 @@ const TYPE_DOCUMENTS = [
       "Justificatif de domicile (facture d'eau/électricité)"
     ],
     description: "Attestation prouvant que vous résidez effectivement dans la commune de Tanaff"
+  },
+  {
+    id: "permis_construire",
+    nom: "Permis de construire",
+    delai: "30 à 60 jours",
+    cout: "15 000 FCFA",
+    gratuit: false,
+    documents_requis: [
+      "Demande sur formulaire dûment rempli",
+      "Plan de situation du terrain",
+      "Plan de masse et façades",
+      "Titre de propriété ou acte de concession"
+    ],
+    description: "Autorisation administrative pour toute construction nouvelle"
+  },
+  {
+    id: "autorisation_lotissement",
+    nom: "Autorisation de lotissement",
+    delai: "45 à 90 jours",
+    cout: "50 000 FCFA",
+    gratuit: false,
+    documents_requis: [
+      "Demande adressée au Maire",
+      "Titre de propriété du terrain à lotir",
+      "Plan de lotissement approuvé par un géomètre",
+      "Étude d'impact environnemental (si requis)"
+    ],
+    description: "Autorisation pour diviser une propriété en plusieurs lots"
+  },
+  {
+    id: "certificat_conformite",
+    nom: "Certificat de conformité",
+    delai: "15 à 30 jours",
+    cout: "10 000 FCFA",
+    gratuit: false,
+    documents_requis: [
+      "Copie du permis de construire initial",
+      "Procès-verbal de réception des travaux",
+      "Plan de recollement (si modifications)",
+      "Demande de certificat de conformité"
+    ],
+    description: "Document attestant que les travaux sont conformes au permis de construire"
+  },
+  {
+    id: "permis_circuler",
+    nom: "Permis de circuler",
+    delai: "2 à 5 jours ouvrables",
+    cout: "Variable selon le type de véhicule",
+    gratuit: false,
+    documents_requis: [
+      "Pièce d'identité du demandeur",
+      "Carte grise du véhicule",
+      "Attestation d'assurance en cours de validité",
+      "Visite technique à jour",
+      "Fiche de renseignement sur le véhicule"
+    ],
+    description: "Autorisation de circulation pour véhicules commerciaux"
+  },
+  {
+    id: "autorisation_commerce",
+    nom: "Autorisation d'exercice commercial",
+    delai: "3 à 7 jours ouvrables",
+    cout: "2 000 FCFA",
+    gratuit: false,
+    documents_requis: [
+      "Pièce d'identité du demandeur",
+      "Registre de commerce (ou en cours)",
+      "Bail commercial ou titre de propriété du local",
+      "Fiche de renseignement sur l'activité"
+    ],
+    description: "Autorisation pour exercer une activité commerciale"
   },
   {
     id: "attestation_vie",
@@ -108,6 +220,9 @@ const MODES_PAIEMENT = [
 ];
 
 export default function DemandeDocument() {
+  const [searchParams] = useSearchParams();
+  const serviceFromUrl = searchParams.get('service');
+  
   const [etape, setEtape] = useState(1); // 1: Type doc, 2: Infos perso, 3: Upload, 4: Paiement, 5: Confirmation
   const [formData, setFormData] = useState({
     type_document: "",
@@ -123,6 +238,20 @@ export default function DemandeDocument() {
     mode_paiement: "",
     mode_retrait: "mairie" // mairie ou livraison
   });
+  
+  // Pré-sélectionner le service depuis l'URL
+  useEffect(() => {
+    if (serviceFromUrl) {
+      // Trouver le document qui correspond au nom du service
+      const docTrouve = TYPE_DOCUMENTS.find(doc => 
+        doc.nom.toLowerCase() === serviceFromUrl.toLowerCase()
+      );
+      if (docTrouve) {
+        setFormData(prev => ({ ...prev, type_document: docTrouve.id }));
+      }
+    }
+  }, [serviceFromUrl]);
+  
   const [fichiers, setFichiers] = useState([]);
   const [erreurs, setErreurs] = useState({});
   const [soumis, setSoumis] = useState(false);
