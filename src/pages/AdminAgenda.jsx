@@ -1,14 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, X, AlertCircle, Calendar, Clock, MapPin } from 'lucide-react';
+import { Plus, Edit, Trash2, Eye, EyeOff, X, AlertCircle, Image as ImageIcon, Calendar as CalendarIcon, MapPin, Clock, Save } from 'lucide-react';
 import AdminNavbar from '../components/AdminNavbar';
-import { commune } from '../data/commune';
-import { agendaEvents } from '../data/agenda';
 
 export default function AdminAgenda() {
   const [evenements, setEvenements] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   
@@ -16,50 +13,82 @@ export default function AdminAgenda() {
     titre: '',
     description: '',
     date: '',
-    horaire: '',
+    heure: '',
     lieu: '',
-    categorie: ''
+    type: 'Événement',
+    image: '',
+    visible: true
   });
 
-  const categories = ['Conseil Municipal', 'Cérémonie', 'Rencontre', 'Campagne', 'Formation', 'Culture', 'Sport', 'Autre'];
+  const typesEvenement = [
+    'Événement',
+    'Réunion',
+    'Conseil Municipal',
+    'Cérémonie',
+    'Fête',
+    'Marché',
+    'Formation',
+    'Consultation publique'
+  ];
 
   useEffect(() => {
     chargerEvenements();
   }, []);
 
   const chargerEvenements = () => {
-    const stored = localStorage.getItem('admin_agenda');
+    const stored = localStorage.getItem('agenda_public');
     if (stored) {
       setEvenements(JSON.parse(stored));
     } else {
-      // Initialiser avec les données existantes
-      const initData = agendaEvents.map((item, index) => ({
-        ...item,
-        id: index + 1
-      }));
-      setEvenements(initData);
-      localStorage.setItem('admin_agenda', JSON.stringify(initData));
+      setEvenements([]);
     }
   };
 
+  const sauvegarderEvenements = (nouveaux) => {
+    localStorage.setItem('agenda_public', JSON.stringify(nouveaux));
+    setEvenements(nouveaux);
+  };
+
   const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = e.target;
+    setFormData(prev => ({ 
+      ...prev, 
+      [name]: type === 'checkbox' ? checked : value 
+    }));
+  };
+
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        setError('L\'image est trop volumineuse (max 5 MB)');
+        return;
+      }
+      
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData(prev => ({
+          ...prev,
+          image: reader.result
+        }));
+        setError('');
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   const ouvrirModal = (event = null) => {
     if (event) {
       setEditingEvent(event);
-      // Convertir la date au format YYYY-MM-DD pour l'input
-      const dateParts = event.date.split('/');
-      const dateISO = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
       setFormData({
         titre: event.titre,
         description: event.description,
-        date: dateISO,
-        horaire: event.horaire,
+        date: event.date,
+        heure: event.heure || '',
         lieu: event.lieu,
-        categorie: event.categorie
+        type: event.type,
+        image: event.image || '',
+        visible: event.visible !== false
       });
     } else {
       setEditingEvent(null);
@@ -67,9 +96,11 @@ export default function AdminAgenda() {
         titre: '',
         description: '',
         date: '',
-        horaire: '',
+        heure: '',
         lieu: '',
-        categorie: ''
+        type: 'Événement',
+        image: '',
+        visible: true
       });
     }
     setShowModal(true);
@@ -80,389 +111,381 @@ export default function AdminAgenda() {
   const fermerModal = () => {
     setShowModal(false);
     setEditingEvent(null);
-    setFormData({
-      titre: '',
-      description: '',
-      date: '',
-      horaire: '',
-      lieu: '',
-      categorie: ''
-    });
     setError('');
-    setSuccess('');
-  };
-
-  const formatDate = (dateStr) => {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
-  };
-
-  const getJourMois = (dateStr) => {
-    const date = new Date(dateStr + 'T00:00:00');
-    return {
-      jour: date.getDate().toString().padStart(2, '0'),
-      mois: date.toLocaleDateString('fr-FR', { month: 'short' }).toUpperCase()
-    };
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setError('');
-    setLoading(true);
-
-    if (!formData.titre || !formData.date || !formData.horaire || !formData.lieu || !formData.categorie) {
+    
+    if (!formData.titre || !formData.date || !formData.lieu) {
       setError('Veuillez remplir tous les champs obligatoires');
-      setLoading(false);
       return;
     }
 
-    try {
-      let updatedEvents;
-      const dateFormatted = new Date(formData.date).toLocaleDateString('fr-FR');
-      const { jour, mois } = getJourMois(formData.date);
+    const nouvelEvent = {
+      ...formData,
+      id: editingEvent ? editingEvent.id : Date.now()
+    };
 
-      if (editingEvent) {
-        // Modification
-        updatedEvents = evenements.map(evt => 
-          evt.id === editingEvent.id 
-            ? {
-                ...evt,
-                titre: formData.titre,
-                description: formData.description,
-                date: dateFormatted,
-                horaire: formData.horaire,
-                lieu: formData.lieu,
-                categorie: formData.categorie,
-                jour,
-                mois
-              }
-            : evt
-        );
-        setSuccess('Événement modifié avec succès !');
-      } else {
-        // Création
-        const newEvent = {
-          id: evenements.length > 0 ? Math.max(...evenements.map(e => e.id)) + 1 : 1,
-          titre: formData.titre,
-          description: formData.description,
-          date: dateFormatted,
-          horaire: formData.horaire,
-          lieu: formData.lieu,
-          categorie: formData.categorie,
-          jour,
-          mois
-        };
-        updatedEvents = [...evenements, newEvent];
-        setSuccess('Événement créé avec succès !');
-      }
-
-      // Trier par date (les plus récents en premier)
-      updatedEvents.sort((a, b) => {
-        const dateA = new Date(a.date.split('/').reverse().join('-'));
-        const dateB = new Date(b.date.split('/').reverse().join('-'));
-        return dateB - dateA;
-      });
-
-      setEvenements(updatedEvents);
-      localStorage.setItem('admin_agenda', JSON.stringify(updatedEvents));
-
-      setTimeout(() => {
-        fermerModal();
-      }, 1500);
-    } catch (err) {
-      setError('Erreur lors de l\'enregistrement');
-      console.error(err);
-    } finally {
-      setLoading(false);
+    let nouveauxEvents;
+    if (editingEvent) {
+      nouveauxEvents = evenements.map(e => e.id === editingEvent.id ? nouvelEvent : e);
+      setSuccess('Événement modifié avec succès !');
+    } else {
+      nouveauxEvents = [nouvelEvent, ...evenements];
+      setSuccess('Événement ajouté avec succès !');
     }
+
+    sauvegarderEvenements(nouveauxEvents);
+    
+    setTimeout(() => {
+      fermerModal();
+      setSuccess('');
+    }, 1500);
   };
 
   const supprimerEvenement = (id) => {
     if (confirm('Êtes-vous sûr de vouloir supprimer cet événement ?')) {
-      const updated = evenements.filter(e => e.id !== id);
-      setEvenements(updated);
-      localStorage.setItem('admin_agenda', JSON.stringify(updated));
+      const nouveaux = evenements.filter(e => e.id !== id);
+      sauvegarderEvenements(nouveaux);
+      setSuccess('Événement supprimé');
+      setTimeout(() => setSuccess(''), 3000);
     }
   };
 
+  const toggleVisible = (id) => {
+    const nouveaux = evenements.map(e => 
+      e.id === id ? { ...e, visible: !e.visible } : e
+    );
+    sauvegarderEvenements(nouveaux);
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-gray-50">
       <AdminNavbar />
 
-      <div className="flex-1 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* En-tête */}
-          <div className="flex justify-between items-center mb-8">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Gestion de l'Agenda</h1>
-              <p className="mt-2 text-gray-600">Créez et gérez les événements de la commune</p>
-            </div>
-            <button
-              onClick={() => ouvrirModal()}
-              className="flex items-center gap-2 px-6 py-3 bg-senegal-green text-white rounded-lg hover:bg-senegal-green/90 transition-colors font-medium"
-            >
-              <Plus size={20} />
-              Nouvel événement
-            </button>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* En-tête */}
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Gestion de l'Agenda</h1>
+            <p className="mt-2 text-gray-600">
+              Ajoutez et gérez les événements visibles sur le site public
+            </p>
           </div>
+          <button
+            onClick={() => ouvrirModal()}
+            className="flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors shadow-lg hover:shadow-xl"
+          >
+            <Plus size={20} />
+            Nouvel événement
+          </button>
+        </div>
 
-          {/* Statistiques */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <div className="bg-white rounded-lg shadow p-6">
-              <div className="text-sm text-gray-500 mb-1">Total</div>
-              <div className="text-3xl font-bold text-gray-900">{evenements.length}</div>
-            </div>
-            {categories.slice(0, 3).map(cat => {
-              const count = evenements.filter(e => e.categorie === cat).length;
-              return (
-                <div key={cat} className="bg-white rounded-lg shadow p-6">
-                  <div className="text-sm text-gray-500 mb-1">{cat}</div>
-                  <div className="text-3xl font-bold text-senegal-green">{count}</div>
-                </div>
-              );
-            })}
+        {/* Message de succès */}
+        {success && (
+          <div className="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700 rounded-r-lg">
+            {success}
           </div>
+        )}
 
-          {/* Liste des événements */}
-          <div className="bg-white rounded-lg shadow">
-            <div className="px-6 py-4 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-900">
-                Tous les événements ({evenements.length})
-              </h2>
+        {/* Liste des événements */}
+        <div className="bg-white rounded-lg shadow-md overflow-hidden">
+          {evenements.length === 0 ? (
+            <div className="p-12 text-center text-gray-500">
+              <CalendarIcon size={48} className="mx-auto mb-4 text-gray-300" />
+              <p className="text-lg font-medium mb-2">Aucun événement</p>
+              <p className="text-sm">Cliquez sur "Nouvel événement" pour commencer</p>
             </div>
-
-            {evenements.length === 0 ? (
-              <div className="p-12 text-center">
-                <Calendar size={48} className="mx-auto text-gray-300 mb-4" />
-                <p className="text-gray-500">Aucun événement pour le moment</p>
-                <button
-                  onClick={() => ouvrirModal()}
-                  className="mt-4 text-senegal-green hover:underline font-medium"
-                >
-                  Créer le premier événement
-                </button>
-              </div>
-            ) : (
-              <div className="divide-y divide-gray-200">
-                {evenements.map(evt => (
-                  <div key={evt.id} className="p-6 hover:bg-gray-50 transition-colors">
-                    <div className="flex items-start gap-4">
-                      {/* Date */}
-                      <div className="w-16 h-16 rounded-xl bg-senegal-green text-white flex flex-col items-center justify-center flex-shrink-0">
-                        <span className="text-lg font-bold leading-none">{evt.jour}</span>
-                        <span className="text-xs uppercase text-senegal-yellow">{evt.mois}</span>
+          ) : (
+            <div className="divide-y divide-gray-200">
+              {evenements.map((event) => (
+                <div key={event.id} className="p-6 hover:bg-gray-50 transition-colors">
+                  <div className="flex gap-6">
+                    {/* Image miniature */}
+                    {event.image && (
+                      <div className="flex-shrink-0">
+                        <img 
+                          src={event.image} 
+                          alt={event.titre}
+                          className="w-32 h-24 object-cover rounded-lg shadow-sm"
+                        />
                       </div>
+                    )}
 
-                      {/* Contenu */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between mb-2">
-                          <div className="flex-1">
-                            <span className="inline-block px-2 py-1 bg-senegal-green/10 text-senegal-green text-xs font-medium rounded mb-2">
-                              {evt.categorie}
+                    {/* Contenu */}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-2">
+                            <h3 className="text-lg font-bold text-gray-900 truncate">
+                              {event.titre}
+                            </h3>
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                              {event.type}
                             </span>
-                            <h3 className="font-semibold text-gray-900 text-lg mb-1">{evt.titre}</h3>
-                            <p className="text-sm text-gray-600 mb-3">{evt.description}</p>
+                            {!event.visible && (
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                <EyeOff size={12} className="mr-1" />
+                                Masqué
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-sm text-gray-600 mb-2 line-clamp-2">
+                            {event.description}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500">
+                            <span className="flex items-center gap-1">
+                              <CalendarIcon size={14} />
+                              {event.date}
+                            </span>
+                            {event.heure && (
+                              <span className="flex items-center gap-1">
+                                <Clock size={14} />
+                                {event.heure}
+                              </span>
+                            )}
+                            <span className="flex items-center gap-1">
+                              <MapPin size={14} />
+                              {event.lieu}
+                            </span>
                           </div>
                         </div>
-                        <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500">
-                          <span className="flex items-center gap-1">
-                            <Calendar size={14} />
-                            {evt.date}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Clock size={14} />
-                            {evt.horaire}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <MapPin size={14} />
-                            {evt.lieu}
-                          </span>
-                        </div>
-                      </div>
 
-                      {/* Actions */}
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => ouvrirModal(evt)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                          title="Modifier"
-                        >
-                          <Edit size={18} />
-                        </button>
-                        <button
-                          onClick={() => supprimerEvenement(evt.id)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                          title="Supprimer"
-                        >
-                          <Trash2 size={18} />
-                        </button>
+                        {/* Actions */}
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => toggleVisible(event.id)}
+                            className={`p-2 rounded-lg transition-colors ${
+                              event.visible 
+                                ? 'text-green-600 hover:bg-green-50' 
+                                : 'text-gray-400 hover:bg-gray-100'
+                            }`}
+                            title={event.visible ? 'Masquer' : 'Afficher'}
+                          >
+                            {event.visible ? <Eye size={18} /> : <EyeOff size={18} />}
+                          </button>
+                          <button
+                            onClick={() => ouvrirModal(event)}
+                            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                            title="Modifier"
+                          >
+                            <Edit size={18} />
+                          </button>
+                          <button
+                            onClick={() => supprimerEvenement(event.id)}
+                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            title="Supprimer"
+                          >
+                            <Trash2 size={18} />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Modal Création/Edition */}
+      {/* Modal d'ajout/édition */}
       {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6">
-              <div className="flex justify-between items-start mb-6">
-                <h2 className="text-2xl font-bold text-gray-900">
-                  {editingEvent ? 'Modifier l\'événement' : 'Nouvel événement'}
-                </h2>
-                <button onClick={fermerModal} className="text-gray-400 hover:text-gray-600">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-3xl w-full my-8 shadow-2xl">
+            <div className="p-6 border-b border-gray-200">
+              <div className="flex justify-between items-start">
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900">
+                    {editingEvent ? 'Modifier l\'événement' : 'Nouvel événement'}
+                  </h2>
+                  <p className="text-sm text-gray-600 mt-1">
+                    Les champs marqués d'un * sont obligatoires
+                  </p>
+                </div>
+                <button
+                  onClick={fermerModal}
+                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                >
                   <X size={24} />
                 </button>
               </div>
+            </div>
 
-              {success && (
-                <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-3">
-                  <div className="text-green-600">✓</div>
-                  <p className="text-green-700">{success}</p>
-                </div>
-              )}
-
+            <form onSubmit={handleSubmit} className="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
+              {/* Erreur */}
               {error && (
-                <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
-                  <AlertCircle size={20} className="text-red-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-red-700 text-sm">{error}</p>
+                <div className="p-4 bg-red-50 border-l-4 border-red-500 text-red-700 flex items-start gap-3">
+                  <AlertCircle size={20} className="flex-shrink-0 mt-0.5" />
+                  <span>{error}</span>
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Catégorie */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Catégorie <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    name="categorie"
-                    value={formData.categorie}
-                    onChange={handleInputChange}
-                    required
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-senegal-green"
-                  >
-                    <option value="">Sélectionnez une catégorie</option>
-                    {categories.map(cat => (
-                      <option key={cat} value={cat}>{cat}</option>
-                    ))}
-                  </select>
-                </div>
-
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Titre */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Titre <span className="text-red-500">*</span>
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    Titre de l'événement *
                   </label>
                   <input
                     type="text"
                     name="titre"
                     value={formData.titre}
                     onChange={handleInputChange}
-                    placeholder="Ex: Conseil Municipal Ordinaire"
+                    placeholder="Ex: Réunion du Conseil Municipal"
                     required
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-senegal-green"
+                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-all"
                   />
                 </div>
 
-                {/* Description */}
+                {/* Date */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Description
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    Date *
                   </label>
-                  <textarea
-                    name="description"
-                    value={formData.description}
+                  <input
+                    type="date"
+                    name="date"
+                    value={formData.date}
                     onChange={handleInputChange}
-                    placeholder="Description de l'événement..."
-                    rows="4"
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-senegal-green resize-none"
+                    required
+                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-all"
                   />
                 </div>
 
-                {/* Date et Horaire */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Date <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="date"
-                      name="date"
-                      value={formData.date}
-                      onChange={handleInputChange}
-                      required
-                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-senegal-green"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Horaire <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      name="horaire"
-                      value={formData.horaire}
-                      onChange={handleInputChange}
-                      placeholder="Ex: 09h00 - 12h00"
-                      required
-                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-senegal-green"
-                    />
-                  </div>
+                {/* Heure */}
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    Heure
+                  </label>
+                  <input
+                    type="time"
+                    name="heure"
+                    value={formData.heure}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-all"
+                  />
                 </div>
 
                 {/* Lieu */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Lieu <span className="text-red-500">*</span>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    Lieu *
                   </label>
                   <input
                     type="text"
                     name="lieu"
                     value={formData.lieu}
                     onChange={handleInputChange}
-                    placeholder="Ex: Hôtel de Ville, Salle de réunion"
+                    placeholder="Ex: Mairie de Tanaff"
                     required
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-senegal-green"
+                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-all"
                   />
                 </div>
 
-                {/* Boutons */}
-                <div className="flex gap-4">
-                  <button
-                    type="button"
-                    onClick={fermerModal}
-                    className="flex-1 px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+                {/* Type */}
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    Type d'événement *
+                  </label>
+                  <select
+                    name="type"
+                    value={formData.type}
+                    onChange={handleInputChange}
+                    required
+                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-all"
                   >
-                    Annuler
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="flex-1 px-6 py-3 bg-senegal-green text-white rounded-lg hover:bg-senegal-green/90 transition-colors font-medium disabled:opacity-50"
-                  >
-                    {loading ? 'Enregistrement...' : (editingEvent ? 'Modifier' : 'Créer')}
-                  </button>
+                    {typesEvenement.map(type => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
+                  </select>
                 </div>
-              </form>
-            </div>
+              </div>
+
+              {/* Image */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Image (optionnelle)
+                </label>
+                <div className="mt-2">
+                  {formData.image && (
+                    <div className="mb-4">
+                      <img 
+                        src={formData.image} 
+                        alt="Aperçu" 
+                        className="w-full h-48 object-cover rounded-lg shadow-md"
+                      />
+                    </div>
+                  )}
+                  <label className="flex items-center justify-center w-full px-4 py-6 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-purple-500 hover:bg-purple-50 transition-all">
+                    <div className="text-center">
+                      <ImageIcon size={32} className="mx-auto mb-2 text-gray-400" />
+                      <span className="text-sm text-gray-600">
+                        Cliquez pour choisir une image (max 5 MB)
+                      </span>
+                    </div>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {/* Description */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Description
+                </label>
+                <textarea
+                  name="description"
+                  value={formData.description}
+                  onChange={handleInputChange}
+                  rows={5}
+                  placeholder="Décrivez l'événement..."
+                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-all resize-none"
+                />
+              </div>
+
+              {/* Visible */}
+              <div className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  id="visible"
+                  name="visible"
+                  checked={formData.visible}
+                  onChange={handleInputChange}
+                  className="w-5 h-5 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                />
+                <label htmlFor="visible" className="text-sm font-medium text-gray-700">
+                  Publier cet événement (visible sur le site public)
+                </label>
+              </div>
+
+              {/* Boutons */}
+              <div className="flex gap-4 pt-4 border-t border-gray-200">
+                <button
+                  type="submit"
+                  className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 transition-colors shadow-lg hover:shadow-xl"
+                >
+                  <Save size={20} />
+                  {editingEvent ? 'Mettre à jour' : 'Publier'}
+                </button>
+                <button
+                  type="button"
+                  onClick={fermerModal}
+                  className="px-6 py-3 bg-gray-200 text-gray-700 font-medium rounded-lg hover:bg-gray-300 transition-colors"
+                >
+                  Annuler
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
-
-      {/* Footer */}
-      <footer className="bg-white border-t border-gray-200 py-4">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-center text-sm text-gray-500">
-            © 2024 {commune.nomComplet} • Gestion de l'agenda
-          </p>
-        </div>
-      </footer>
     </div>
   );
 }

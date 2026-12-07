@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { CalendarDays, Clock, MapPin, Filter, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { agendaEvents } from "../data/agenda";
@@ -6,12 +6,25 @@ import { asset } from "../utils/asset";
 
 export default function Agenda() {
   const [categorieActive, setCategorieActive] = useState("Tous");
+  const [allEvents, setAllEvents] = useState([]);
 
-  const categories = ["Tous", ...new Set(agendaEvents.map((e) => e.categorie))];
+  useEffect(() => {
+    // Charger les événements de l'admin depuis localStorage
+    const adminEvents = JSON.parse(localStorage.getItem('agenda_public') || '[]');
+    
+    // Filtrer seulement les événements visibles
+    const visibleAdminEvents = adminEvents.filter(event => event.visible !== false);
+    
+    // Combiner avec les événements statiques
+    const combined = [...visibleAdminEvents, ...agendaEvents];
+    setAllEvents(combined);
+  }, []);
+
+  const categories = ["Tous", ...new Set(allEvents.map((e) => e.categorie || e.type))];
   const eventsFiltres =
     categorieActive === "Tous"
-      ? agendaEvents
-      : agendaEvents.filter((e) => e.categorie === categorieActive);
+      ? allEvents
+      : allEvents.filter((e) => (e.categorie || e.type) === categorieActive);
 
   return (
     <div className="bg-neutral-50 min-h-screen">
