@@ -17,10 +17,13 @@ const Documents = lazy(() => import("./pages/Documents"));
 const DemandeDocument = lazy(() => import("./pages/DemandeDocument"));
 const SuivreDemande = lazy(() => import("./pages/SuivreDemande"));
 const LoginAgent = lazy(() => import("./pages/LoginAgent"));
+const AdminHome = lazy(() => import("./pages/AdminHome"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminDocuments = lazy(() => import("./pages/AdminDocuments"));
 const AdminActualites = lazy(() => import("./pages/AdminActualites"));
 const AdminAgenda = lazy(() => import("./pages/AdminAgenda"));
+const AdminServices = lazy(() => import("./pages/AdminServices"));
+const AdminAgents = lazy(() => import("./pages/AdminAgents"));
 
 function PageLoader() {
   return (
@@ -39,10 +42,13 @@ export default function App() {
           <Route path="/agent/login" element={<LoginAgent />} />
           
           {/* Routes admin avec leur propre layout */}
-          <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+          <Route path="/admin" element={<ProtectedRoute><AdminHome /></ProtectedRoute>} />
+          <Route path="/admin/dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
           <Route path="/admin/documents" element={<ProtectedRoute><AdminDocuments /></ProtectedRoute>} />
           <Route path="/admin/actualites" element={<ProtectedRoute><AdminActualites /></ProtectedRoute>} />
           <Route path="/admin/agenda" element={<ProtectedRoute><AdminAgenda /></ProtectedRoute>} />
+          <Route path="/admin/services" element={<ProtectedRoute><AdminServices /></ProtectedRoute>} />
+          <Route path="/admin/agents" element={<ProtectedRoute><AdminAgents /></ProtectedRoute>} />
           
           {/* Routes publiques avec layout (Navbar + Footer) */}
           <Route path="/*" element={

@@ -30,6 +30,7 @@ export default function AdminNavbar() {
           <div className="flex items-center gap-2">
             <NavLink
               to="/admin"
+              end
               className={({ isActive }) =>
                 `flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                   isActive
@@ -39,6 +40,20 @@ export default function AdminNavbar() {
               }
             >
               <Users size={18} />
+              <span className="hidden md:inline">Accueil</span>
+            </NavLink>
+
+            <NavLink
+              to="/admin/dashboard"
+              className={({ isActive }) =>
+                `flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
+                  isActive
+                    ? "bg-senegal-green text-white"
+                    : "text-gray-700 hover:bg-gray-100"
+                }`
+              }
+            >
+              <FileText size={18} />
               <span className="hidden md:inline">Demandes</span>
             </NavLink>
 
@@ -68,20 +83,6 @@ export default function AdminNavbar() {
             >
               <Calendar size={18} />
               <span className="hidden md:inline">Agenda</span>
-            </NavLink>
-
-            <NavLink
-              to="/admin/documents"
-              className={({ isActive }) =>
-                `flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
-                  isActive
-                    ? "bg-senegal-green text-white"
-                    : "text-gray-700 hover:bg-gray-100"
-                }`
-              }
-            >
-              <FileText size={18} />
-              <span className="hidden md:inline">Documents</span>
             </NavLink>
           </div>
 
