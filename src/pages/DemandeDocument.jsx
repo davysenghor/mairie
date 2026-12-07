@@ -293,6 +293,8 @@ export default function DemandeDocument() {
     }
     setErreurs({});
     setEtape(2);
+    // Scroll vers le haut
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const validerEtape2 = () => {
@@ -332,6 +334,8 @@ export default function DemandeDocument() {
 
     setErreurs({});
     setEtape(3);
+    // Scroll vers le haut
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const validerEtape3 = () => {
@@ -800,7 +804,10 @@ export default function DemandeDocument() {
 
                 <div className="flex gap-4 mt-8">
                   <button
-                    onClick={() => setEtape(1)}
+                    onClick={() => {
+                      setEtape(1);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
                     className="btn-secondary flex-1"
                   >
                     <ArrowLeft size={18} />
@@ -909,7 +916,10 @@ export default function DemandeDocument() {
 
                 <div className="flex gap-4">
                   <button
-                    onClick={() => setEtape(2)}
+                    onClick={() => {
+                      setEtape(2);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
                     className="btn-secondary flex-1"
                   >
                     <ArrowLeft size={18} />
