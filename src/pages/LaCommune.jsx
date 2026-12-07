@@ -37,8 +37,7 @@ export default function LaCommune() {
         <div className="container-mairie">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-              <span className="text-sm font-medium text-senegal-green uppercase tracking-wider mb-2 block">Présentation</span>
-              <h2 className="section-title">Géographie et histoire</h2>
+              <h2 className="text-2xl md:text-3xl font-bold text-neutral-800 mb-6">Présentation</h2>
               <div className="space-y-4 text-neutral-600 leading-relaxed">
                 <p>
                   La commune de Tanaff est située dans l'arrondissement de Simbandi Brassou, dans le département de Goudomp, région de Sédhiou, au cœur de la Moyenne-Casamance. Elle s'étend sur une superficie de <strong>{commune.superficie}</strong> (625 hectares) et compte <strong>cinq quartiers</strong> : Néma, Moricounda, Escale, Mansacounda et Bading.
