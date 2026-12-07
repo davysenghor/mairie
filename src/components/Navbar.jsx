@@ -96,65 +96,38 @@ export default function Navbar() {
 
             {/* Boutons CTA à droite */}
             <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
-              {isAuthenticated ? (
-                <>
-                  <NavLink
-                    to="/admin"
-                    className={({ isActive }) =>
-                      `inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 shadow-sm ${
-                        isActive
-                          ? "bg-blue-600 text-white shadow-md"
-                          : "bg-blue-600 text-white hover:bg-blue-700 hover:shadow-md hover:-translate-y-0.5"
-                      }`
-                    }
-                  >
-                    <Shield size={16} />
-                    Tableau de bord
-                  </NavLink>
-
-                  <button
-                    onClick={logout}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm bg-red-600 text-white hover:bg-red-700 transition-all duration-200 shadow-sm hover:shadow-md"
-                  >
-                    <LogOut size={16} />
-                    Déconnexion
-                  </button>
-                </>
-              ) : (
-                <NavLink
-                  to="/boite-a-idees"
-                  id="btn-boite-idees"
-                  className={({ isActive }) =>
-                    `inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 shadow-sm ${
-                      isActive
-                        ? "bg-senegal-green text-white shadow-md"
-                        : "bg-senegal-green text-white hover:bg-senegal-green/90 hover:shadow-md hover:-translate-y-0.5"
-                    }`
-                  }
-                >
-                  <Lightbulb size={16} />
-                  Boîte à idées
-                </NavLink>
-              )}
+              {/* Bouton Boîte à idées toujours visible */}
+              <NavLink
+                to="/boite-a-idees"
+                id="btn-boite-idees"
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 shadow-sm ${
+                    isActive
+                      ? "bg-senegal-green text-white shadow-md"
+                      : "bg-senegal-green text-white hover:bg-senegal-green/90 hover:shadow-md hover:-translate-y-0.5"
+                  }`
+                }
+              >
+                <Lightbulb size={16} />
+                Boîte à idées
+              </NavLink>
             </div>
 
             {/* Actions mobiles : Boîte à idées à côté du menu */}
             <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 lg:hidden">
-              {!isAuthenticated && (
-                <NavLink
-                  to="/boite-a-idees"
-                  className={({ isActive }) =>
-                    `inline-flex items-center gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap transition-all duration-200 shadow-sm ${
-                      isActive
-                        ? "bg-senegal-green text-white shadow-md ring-2 ring-senegal-green/30"
-                        : "bg-senegal-green text-white hover:bg-senegal-green/90"
-                    }`
-                  }
-                >
-                  <Lightbulb size={15} className="flex-shrink-0" />
-                  <span>Boîte à idées</span>
-                </NavLink>
-              )}
+              <NavLink
+                to="/boite-a-idees"
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap transition-all duration-200 shadow-sm ${
+                    isActive
+                      ? "bg-senegal-green text-white shadow-md ring-2 ring-senegal-green/30"
+                      : "bg-senegal-green text-white hover:bg-senegal-green/90"
+                  }`
+                }
+              >
+                <Lightbulb size={15} className="flex-shrink-0" />
+                <span>Boîte à idées</span>
+              </NavLink>
 
               <button
                 className="p-2 rounded-lg text-neutral-700 hover:bg-neutral-100 transition-colors"
@@ -193,36 +166,6 @@ export default function Navbar() {
                   {item.label}
                 </NavLink>
               ))}
-
-              {/* Administration — mobile */}
-              {isAuthenticated && (
-                <>
-                  <NavLink
-                    to="/admin"
-                    className={({ isActive }) =>
-                      `flex items-center gap-2 px-4 py-3 rounded-lg font-semibold transition-colors ${
-                        isActive
-                          ? "bg-blue-600 text-white"
-                          : "bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white"
-                      }`
-                    }
-                  >
-                    <Shield size={16} />
-                    Tableau de bord
-                  </NavLink>
-
-                  <button
-                    onClick={() => {
-                      logout();
-                      setIsOpen(false);
-                    }}
-                    className="flex items-center gap-2 px-4 py-3 rounded-lg font-semibold bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition-colors w-full"
-                  >
-                    <LogOut size={16} />
-                    Déconnexion
-                  </button>
-                </>
-              )}
 
               <div className="pt-4 border-t border-neutral-200 space-y-2 text-sm text-neutral-500">
                 <p className="flex items-center gap-2 px-4">
