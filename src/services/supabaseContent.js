@@ -80,6 +80,12 @@ export async function fetchPublicNews() {
 export async function fetchAdminActualites() {
   if (!isSupabaseConfigured) return readLocal("actualites_publiques");
 
+  // Check if user is authenticated
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    throw new Error("Non authentifié. Veuillez vous connecter.");
+  }
+
   const { data, error } = await supabase
     .from("actualites")
     .select("*")
@@ -106,6 +112,12 @@ export async function saveActualite(payload, editingId = null) {
       : [entry, ...current];
     writeLocal("actualites_publiques", next);
     return next;
+  }
+
+  // Check if user is authenticated
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    throw new Error("Non authentifié. Veuillez vous connecter.");
   }
 
   const record = {
@@ -136,6 +148,12 @@ export async function deleteActualite(id) {
     return next;
   }
 
+  // Check if user is authenticated
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    throw new Error("Non authentifié. Veuillez vous connecter.");
+  }
+
   const { error } = await supabase.from("actualites").delete().eq("id", id);
   if (error) throw new Error(error.message);
   return fetchAdminActualites();
@@ -148,6 +166,12 @@ export async function toggleActualiteVisible(id, currentVisible) {
     );
     writeLocal("actualites_publiques", next);
     return next;
+  }
+
+  // Check if user is authenticated
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    throw new Error("Non authentifié. Veuillez vous connecter.");
   }
 
   const { error } = await supabase
@@ -181,6 +205,12 @@ export async function fetchPublicAgenda() {
 export async function fetchAdminAgenda() {
   if (!isSupabaseConfigured) return readLocal("agenda_public");
 
+  // Check if user is authenticated
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    throw new Error("Non authentifié. Veuillez vous connecter.");
+  }
+
   const { data, error } = await supabase
     .from("agenda")
     .select("*")
@@ -199,6 +229,12 @@ export async function saveAgendaEvent(payload, editingId = null) {
       : [entry, ...current];
     writeLocal("agenda_public", next);
     return next;
+  }
+
+  // Check if user is authenticated
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    throw new Error("Non authentifié. Veuillez vous connecter.");
   }
 
   const record = {
@@ -230,6 +266,12 @@ export async function deleteAgendaEvent(id) {
     return next;
   }
 
+  // Check if user is authenticated
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    throw new Error("Non authentifié. Veuillez vous connecter.");
+  }
+
   const { error } = await supabase.from("agenda").delete().eq("id", id);
   if (error) throw new Error(error.message);
   return fetchAdminAgenda();
@@ -242,6 +284,12 @@ export async function toggleAgendaVisible(id, currentVisible) {
     );
     writeLocal("agenda_public", next);
     return next;
+  }
+
+  // Check if user is authenticated
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    throw new Error("Non authentifié. Veuillez vous connecter.");
   }
 
   const { error } = await supabase
@@ -278,6 +326,12 @@ export async function fetchPublicDocuments() {
 export async function fetchAdminDocuments() {
   if (!isSupabaseConfigured) return readLocal("documents_publics");
 
+  // Check if user is authenticated
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    throw new Error("Non authentifié. Veuillez vous connecter.");
+  }
+
   const { data, error } = await supabase
     .from("documents")
     .select("*")
@@ -302,6 +356,12 @@ export async function saveDocument(payload, editingId = null) {
       : [entry, ...current];
     writeLocal("documents_publics", next);
     return next;
+  }
+
+  // Check if user is authenticated
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    throw new Error("Non authentifié. Veuillez vous connecter.");
   }
 
   const record = {
@@ -332,6 +392,12 @@ export async function deleteDocument(id) {
     return next;
   }
 
+  // Check if user is authenticated
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    throw new Error("Non authentifié. Veuillez vous connecter.");
+  }
+
   const { error } = await supabase.from("documents").delete().eq("id", id);
   if (error) throw new Error(error.message);
   return fetchAdminDocuments();
@@ -344,6 +410,12 @@ export async function toggleDocumentVisible(id, currentVisible) {
     );
     writeLocal("documents_publics", next);
     return next;
+  }
+
+  // Check if user is authenticated
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    throw new Error("Non authentifié. Veuillez vous connecter.");
   }
 
   const { error } = await supabase
