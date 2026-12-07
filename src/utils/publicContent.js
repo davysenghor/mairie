@@ -19,7 +19,7 @@ export function getPublicNews() {
     }));
 }
 
-function normalizeEvent(evt) {
+export function normalizeEvent(evt) {
   let jour = evt.jour;
   let mois = evt.mois;
   let dateLabel = evt.date;

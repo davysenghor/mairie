@@ -4,6 +4,11 @@ import { useAuth } from '../contexts/AuthContext';
 import { LogOut, FileText, Newspaper, Calendar, FolderOpen, User } from 'lucide-react';
 import { commune } from '../data/commune';
 import { asset } from '../utils/asset';
+import {
+  fetchAdminActualites,
+  fetchAdminAgenda,
+  fetchAdminDocuments,
+} from '../services/supabaseContent';
 
 export default function AdminPanel() {
   const { agent, logout } = useAuth();
@@ -19,22 +24,19 @@ export default function AdminPanel() {
     chargerDonnees();
   }, []);
 
-  const chargerDonnees = () => {
-    // Charger les demandes depuis localStorage (simulé)
+  const chargerDonnees = async () => {
     const demandesStockees = JSON.parse(localStorage.getItem('demandes') || '[]');
     setDemandes(demandesStockees);
 
-    // Charger actualités
-    const actualitesStockees = JSON.parse(localStorage.getItem('actualites_publiques') || '[]');
-    setActualites(actualitesStockees);
+    const [actuRes, agendaRes, docsRes] = await Promise.allSettled([
+      fetchAdminActualites(),
+      fetchAdminAgenda(),
+      fetchAdminDocuments(),
+    ]);
 
-    // Charger agenda
-    const agendaStocke = JSON.parse(localStorage.getItem('agenda_public') || '[]');
-    setAgenda(agendaStocke);
-
-    // Charger documents
-    const documentsStockes = JSON.parse(localStorage.getItem('documents_publics') || '[]');
-    setDocuments(documentsStockes);
+    if (actuRes.status === 'fulfilled') setActualites(actuRes.value);
+    if (agendaRes.status === 'fulfilled') setAgenda(agendaRes.value);
+    if (docsRes.status === 'fulfilled') setDocuments(docsRes.value);
   };
 
   const tabs = [

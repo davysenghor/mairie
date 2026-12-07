@@ -1,6 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2, Eye, EyeOff, X, AlertCircle, Image as ImageIcon, Calendar, Save } from 'lucide-react';
 import AdminNavbar from '../components/AdminNavbar';
+import {
+  fetchAdminActualites,
+  saveActualite,
+  deleteActualite,
+  toggleActualiteVisible,
+  uploadPublicFile,
+} from '../services/supabaseContent';
 
 export default function AdminActualites() {
   const [actualites, setActualites] = useState([]);
@@ -35,18 +42,13 @@ export default function AdminActualites() {
     chargerActualites();
   }, []);
 
-  const chargerActualites = () => {
-    const stored = localStorage.getItem('actualites_publiques');
-    if (stored) {
-      setActualites(JSON.parse(stored));
-    } else {
-      setActualites([]);
+  const chargerActualites = async () => {
+    try {
+      const items = await fetchAdminActualites();
+      setActualites(items);
+    } catch (err) {
+      setError(err.message || 'Erreur lors du chargement des actualités');
     }
-  };
-
-  const sauvegarderActualites = (nouvelles) => {
-    localStorage.setItem('actualites_publiques', JSON.stringify(nouvelles));
-    setActualites(nouvelles);
   };
 
   const handleInputChange = (e) => {
@@ -57,23 +59,24 @@ export default function AdminActualites() {
     }));
   };
 
-  const handleImageUpload = (e) => {
+  const handleImageUpload = async (e) => {
     const file = e.target.files[0];
     if (file) {
       if (file.size > 5 * 1024 * 1024) {
         setError('L\'image est trop volumineuse (max 5 MB)');
         return;
       }
-      
-      const reader = new FileReader();
-      reader.onloadend = () => {
+
+      try {
+        const url = await uploadPublicFile(file, 'actualites');
         setFormData(prev => ({
           ...prev,
-          image: reader.result
+          image: url
         }));
         setError('');
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        setError(err.message || 'Erreur lors de l\'upload de l\'image');
+      }
     }
   };
 
@@ -110,7 +113,7 @@ export default function AdminActualites() {
     setError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     if (!formData.titre || !formData.extrait || !formData.contenu) {
@@ -118,47 +121,53 @@ export default function AdminActualites() {
       return;
     }
 
-    const nouvelleActu = {
-      ...formData,
-      id: editingActu ? editingActu.id : Date.now(),
-      date: editingActu ? editingActu.date : new Date().toLocaleDateString('fr-FR', {
-        day: '2-digit',
-        month: 'long',
-        year: 'numeric'
-      })
-    };
+    try {
+      const payload = {
+        ...formData,
+        date: editingActu
+          ? editingActu.date
+          : new Date().toLocaleDateString('fr-FR', {
+              day: '2-digit',
+              month: 'long',
+              year: 'numeric',
+            }),
+      };
 
-    let nouvellesActus;
-    if (editingActu) {
-      nouvellesActus = actualites.map(a => a.id === editingActu.id ? nouvelleActu : a);
-      setSuccess('Actualité modifiée avec succès !');
-    } else {
-      nouvellesActus = [nouvelleActu, ...actualites];
-      setSuccess('Actualité ajoutée avec succès !');
+      const updated = await saveActualite(payload, editingActu?.id ?? null);
+      setActualites(updated);
+      setSuccess(editingActu ? 'Actualité modifiée avec succès !' : 'Actualité ajoutée avec succès !');
+
+      setTimeout(() => {
+        fermerModal();
+        setSuccess('');
+      }, 1000);
+    } catch (err) {
+      setError(err.message || 'Erreur lors de l\'enregistrement');
     }
-
-    sauvegarderActualites(nouvellesActus);
-    
-    setTimeout(() => {
-      fermerModal();
-      setSuccess('');
-    }, 1500);
   };
 
-  const supprimerActualite = (id) => {
+  const supprimerActualite = async (id) => {
     if (confirm('Êtes-vous sûr de vouloir supprimer cette actualité ?')) {
-      const nouvelles = actualites.filter(a => a.id !== id);
-      sauvegarderActualites(nouvelles);
-      setSuccess('Actualité supprimée');
-      setTimeout(() => setSuccess(''), 3000);
+      try {
+        const updated = await deleteActualite(id);
+        setActualites(updated);
+        setSuccess('Actualité supprimée');
+        setTimeout(() => setSuccess(''), 3000);
+      } catch (err) {
+        setError(err.message || 'Erreur lors de la suppression');
+      }
     }
   };
 
-  const toggleVisible = (id) => {
-    const nouvelles = actualites.map(a => 
-      a.id === id ? { ...a, visible: !a.visible } : a
-    );
-    sauvegarderActualites(nouvelles);
+  const toggleVisible = async (id) => {
+    const item = actualites.find(a => a.id === id);
+    if (!item) return;
+    try {
+      const updated = await toggleActualiteVisible(id, item.visible !== false);
+      setActualites(updated);
+    } catch (err) {
+      setError(err.message || 'Erreur lors de la mise à jour');
+    }
   };
 
   return (

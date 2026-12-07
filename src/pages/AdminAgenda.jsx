@@ -1,6 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2, Eye, EyeOff, X, AlertCircle, Image as ImageIcon, Calendar as CalendarIcon, MapPin, Clock, Save } from 'lucide-react';
 import AdminNavbar from '../components/AdminNavbar';
+import {
+  fetchAdminAgenda,
+  saveAgendaEvent,
+  deleteAgendaEvent,
+  toggleAgendaVisible,
+  uploadPublicFile,
+} from '../services/supabaseContent';
 
 export default function AdminAgenda() {
   const [evenements, setEvenements] = useState([]);
@@ -35,18 +42,13 @@ export default function AdminAgenda() {
     chargerEvenements();
   }, []);
 
-  const chargerEvenements = () => {
-    const stored = localStorage.getItem('agenda_public');
-    if (stored) {
-      setEvenements(JSON.parse(stored));
-    } else {
-      setEvenements([]);
+  const chargerEvenements = async () => {
+    try {
+      const items = await fetchAdminAgenda();
+      setEvenements(items);
+    } catch (err) {
+      setError(err.message || 'Erreur lors du chargement de l\'agenda');
     }
-  };
-
-  const sauvegarderEvenements = (nouveaux) => {
-    localStorage.setItem('agenda_public', JSON.stringify(nouveaux));
-    setEvenements(nouveaux);
   };
 
   const handleInputChange = (e) => {
@@ -57,23 +59,24 @@ export default function AdminAgenda() {
     }));
   };
 
-  const handleImageUpload = (e) => {
+  const handleImageUpload = async (e) => {
     const file = e.target.files[0];
     if (file) {
       if (file.size > 5 * 1024 * 1024) {
         setError('L\'image est trop volumineuse (max 5 MB)');
         return;
       }
-      
-      const reader = new FileReader();
-      reader.onloadend = () => {
+
+      try {
+        const url = await uploadPublicFile(file, 'agenda');
         setFormData(prev => ({
           ...prev,
-          image: reader.result
+          image: url
         }));
         setError('');
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        setError(err.message || 'Erreur lors de l\'upload de l\'image');
+      }
     }
   };
 
@@ -114,7 +117,7 @@ export default function AdminAgenda() {
     setError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     if (!formData.titre || !formData.date || !formData.lieu) {
@@ -122,42 +125,42 @@ export default function AdminAgenda() {
       return;
     }
 
-    const nouvelEvent = {
-      ...formData,
-      id: editingEvent ? editingEvent.id : Date.now()
-    };
+    try {
+      const updated = await saveAgendaEvent(formData, editingEvent?.id ?? null);
+      setEvenements(updated);
+      setSuccess(editingEvent ? 'Événement modifié avec succès !' : 'Événement ajouté avec succès !');
 
-    let nouveauxEvents;
-    if (editingEvent) {
-      nouveauxEvents = evenements.map(e => e.id === editingEvent.id ? nouvelEvent : e);
-      setSuccess('Événement modifié avec succès !');
-    } else {
-      nouveauxEvents = [nouvelEvent, ...evenements];
-      setSuccess('Événement ajouté avec succès !');
+      setTimeout(() => {
+        fermerModal();
+        setSuccess('');
+      }, 1000);
+    } catch (err) {
+      setError(err.message || 'Erreur lors de l\'enregistrement');
     }
-
-    sauvegarderEvenements(nouveauxEvents);
-    
-    setTimeout(() => {
-      fermerModal();
-      setSuccess('');
-    }, 1500);
   };
 
-  const supprimerEvenement = (id) => {
+  const supprimerEvenement = async (id) => {
     if (confirm('Êtes-vous sûr de vouloir supprimer cet événement ?')) {
-      const nouveaux = evenements.filter(e => e.id !== id);
-      sauvegarderEvenements(nouveaux);
-      setSuccess('Événement supprimé');
-      setTimeout(() => setSuccess(''), 3000);
+      try {
+        const updated = await deleteAgendaEvent(id);
+        setEvenements(updated);
+        setSuccess('Événement supprimé');
+        setTimeout(() => setSuccess(''), 3000);
+      } catch (err) {
+        setError(err.message || 'Erreur lors de la suppression');
+      }
     }
   };
 
-  const toggleVisible = (id) => {
-    const nouveaux = evenements.map(e => 
-      e.id === id ? { ...e, visible: !e.visible } : e
-    );
-    sauvegarderEvenements(nouveaux);
+  const toggleVisible = async (id) => {
+    const item = evenements.find(e => e.id === id);
+    if (!item) return;
+    try {
+      const updated = await toggleAgendaVisible(id, item.visible !== false);
+      setEvenements(updated);
+    } catch (err) {
+      setError(err.message || 'Erreur lors de la mise à jour');
+    }
   };
 
   return (

@@ -42,6 +42,9 @@ jobs:
           fi
 
       - name: Build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
         run: npm run build -- --base=${{ steps.base.outputs.path }}
 
       - name: Enable SPA fallback on 404

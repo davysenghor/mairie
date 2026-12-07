@@ -1,13 +1,24 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Calendar, ArrowLeft, ArrowRight, Tag, Share2, Filter } from "lucide-react";
 import LazyImage from "../components/LazyImage";
 import { asset } from "../utils/asset";
 import { getPublicNews } from "../utils/publicContent";
+import { fetchPublicNews } from "../services/supabaseContent";
 
 function NewsList() {
   const [filter, setFilter] = useState("Tous");
-  const allNews = getPublicNews();
+  const [allNews, setAllNews] = useState(() => getPublicNews());
+
+  useEffect(() => {
+    let active = true;
+    fetchPublicNews().then((items) => {
+      if (active) setAllNews(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   
   const categories = ["Tous", ...new Set(allNews.map((n) => n.categorie))];
   const filtered = filter === "Tous" ? allNews : allNews.filter((n) => n.categorie === filter);
@@ -195,7 +206,18 @@ function NewsList() {
 
 function NewsDetail() {
   const { id } = useParams();
-  const allNews = getPublicNews();
+  const [allNews, setAllNews] = useState(() => getPublicNews());
+
+  useEffect(() => {
+    let active = true;
+    fetchPublicNews().then((items) => {
+      if (active) setAllNews(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const article = allNews.find((n) => String(n.id) === String(id));
 
   if (!article) {

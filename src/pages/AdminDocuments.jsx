@@ -1,6 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Upload, FileText, Trash2, Download, Eye, EyeOff, Plus, X, AlertCircle, Save, File } from 'lucide-react';
 import AdminNavbar from '../components/AdminNavbar';
+import {
+  fetchAdminDocuments,
+  saveDocument,
+  deleteDocument,
+  toggleDocumentVisible,
+  uploadPublicFile,
+} from '../services/supabaseContent';
 
 export default function AdminDocuments() {
   const [documents, setDocuments] = useState([]);
@@ -33,18 +40,13 @@ export default function AdminDocuments() {
     chargerDocuments();
   }, []);
 
-  const chargerDocuments = () => {
-    const stored = localStorage.getItem('documents_publics');
-    if (stored) {
-      setDocuments(JSON.parse(stored));
-    } else {
-      setDocuments([]);
+  const chargerDocuments = async () => {
+    try {
+      const items = await fetchAdminDocuments();
+      setDocuments(items);
+    } catch (err) {
+      setError(err.message || 'Erreur lors du chargement des documents');
     }
-  };
-
-  const sauvegarderDocuments = (nouveaux) => {
-    localStorage.setItem('documents_publics', JSON.stringify(nouveaux));
-    setDocuments(nouveaux);
   };
 
   const handleInputChange = (e) => {
@@ -55,24 +57,25 @@ export default function AdminDocuments() {
     }));
   };
 
-  const handleFileUpload = (e) => {
+  const handleFileUpload = async (e) => {
     const file = e.target.files[0];
     if (file) {
       if (file.size > 10 * 1024 * 1024) {
         setError('Le fichier est trop volumineux (max 10 MB)');
         return;
       }
-      
-      const reader = new FileReader();
-      reader.onloadend = () => {
+
+      try {
+        const url = await uploadPublicFile(file, 'documents');
         setFormData(prev => ({
           ...prev,
-          fichier: reader.result,
+          fichier: url,
           fichierNom: file.name
         }));
         setError('');
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        setError(err.message || 'Erreur lors de l\'upload du fichier');
+      }
     }
   };
 
@@ -109,7 +112,7 @@ export default function AdminDocuments() {
     setError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     if (!formData.titre || !formData.categorie) {
@@ -122,43 +125,46 @@ export default function AdminDocuments() {
       return;
     }
 
-    const nouveauDoc = {
-      ...formData,
-      id: editingDoc ? editingDoc.id : Date.now(),
-      dateAjout: editingDoc ? editingDoc.dateAjout : new Date().toLocaleDateString('fr-FR')
-    };
+    try {
+      const payload = {
+        ...formData,
+        dateAjout: editingDoc ? editingDoc.dateAjout : new Date().toLocaleDateString('fr-FR'),
+      };
+      const updated = await saveDocument(payload, editingDoc?.id ?? null);
+      setDocuments(updated);
+      setSuccess(editingDoc ? 'Document modifié avec succès !' : 'Document ajouté avec succès !');
 
-    let nouveauxDocs;
-    if (editingDoc) {
-      nouveauxDocs = documents.map(d => d.id === editingDoc.id ? nouveauDoc : d);
-      setSuccess('Document modifié avec succès !');
-    } else {
-      nouveauxDocs = [nouveauDoc, ...documents];
-      setSuccess('Document ajouté avec succès !');
+      setTimeout(() => {
+        fermerModal();
+        setSuccess('');
+      }, 1000);
+    } catch (err) {
+      setError(err.message || 'Erreur lors de l\'enregistrement');
     }
-
-    sauvegarderDocuments(nouveauxDocs);
-    
-    setTimeout(() => {
-      fermerModal();
-      setSuccess('');
-    }, 1500);
   };
 
-  const supprimerDocument = (id) => {
+  const supprimerDocument = async (id) => {
     if (confirm('Êtes-vous sûr de vouloir supprimer ce document ?')) {
-      const nouveaux = documents.filter(d => d.id !== id);
-      sauvegarderDocuments(nouveaux);
-      setSuccess('Document supprimé');
-      setTimeout(() => setSuccess(''), 3000);
+      try {
+        const updated = await deleteDocument(id);
+        setDocuments(updated);
+        setSuccess('Document supprimé');
+        setTimeout(() => setSuccess(''), 3000);
+      } catch (err) {
+        setError(err.message || 'Erreur lors de la suppression');
+      }
     }
   };
 
-  const toggleVisible = (id) => {
-    const nouveaux = documents.map(d => 
-      d.id === id ? { ...d, visible: !d.visible } : d
-    );
-    sauvegarderDocuments(nouveaux);
+  const toggleVisible = async (id) => {
+    const item = documents.find(d => d.id === id);
+    if (!item) return;
+    try {
+      const updated = await toggleDocumentVisible(id, item.visible !== false);
+      setDocuments(updated);
+    } catch (err) {
+      setError(err.message || 'Erreur lors de la mise à jour');
+    }
   };
 
   const telechargerDocument = (doc) => {

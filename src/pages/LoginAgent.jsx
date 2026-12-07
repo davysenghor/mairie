@@ -4,6 +4,7 @@ import { Mail, Lock, AlertCircle, LogIn, ArrowLeft, Shield } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext';
 import { commune } from '../data/commune';
 import { asset } from '../utils/asset';
+import { isSupabaseConfigured } from '../lib/supabase';
 
 export default function LoginAgent() {
   const navigate = useNavigate();
@@ -158,7 +159,8 @@ export default function LoginAgent() {
                 </button>
               </form>
 
-              {/* Info de test */}
+              {/* Info de test (mode local sans Supabase) */}
+              {!isSupabaseConfigured && (
               <div className="mt-6 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl">
                 <p className="text-xs font-bold text-blue-800 mb-2 flex items-center gap-2">
                   <span className="inline-block w-2 h-2 bg-blue-500 rounded-full"></span>
@@ -175,6 +177,7 @@ export default function LoginAgent() {
                   </p>
                 </div>
               </div>
+              )}
             </div>
 
             {/* Pied de page */}

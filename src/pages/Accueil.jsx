@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Users, Map, TreePalm, Home, ArrowRight, Quote, Lightbulb, FileText, CalendarDays, Clock, MapPin } from "lucide-react";
 import Hero from "../components/Hero";
@@ -6,12 +7,25 @@ import NewsCard from "../components/NewsCard";
 import LazyImage from "../components/LazyImage";
 import { commune } from "../data/commune";
 import { getPublicNews, getPublicAgenda } from "../utils/publicContent";
+import { fetchPublicNews, fetchPublicAgenda } from "../services/supabaseContent";
 
 const iconMap = { Users, Map, TreePalm, Home };
 
 export default function Accueil() {
-  const recentNews = getPublicNews().slice(0, 3);
-  const upcomingEvents = getPublicAgenda().slice(0, 3);
+  const [recentNews, setRecentNews] = useState(() => getPublicNews().slice(0, 3));
+  const [upcomingEvents, setUpcomingEvents] = useState(() => getPublicAgenda().slice(0, 3));
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([fetchPublicNews(), fetchPublicAgenda()]).then(([newsList, eventsList]) => {
+      if (!active) return;
+      setRecentNews(newsList.slice(0, 3));
+      setUpcomingEvents(eventsList.slice(0, 3));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div>

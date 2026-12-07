@@ -1,12 +1,23 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { CalendarDays, Clock, MapPin, Filter, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { asset } from "../utils/asset";
 import { getPublicAgenda } from "../utils/publicContent";
+import { fetchPublicAgenda } from "../services/supabaseContent";
 
 export default function Agenda() {
   const [categorieActive, setCategorieActive] = useState("Tous");
-  const allEvents = getPublicAgenda();
+  const [allEvents, setAllEvents] = useState(() => getPublicAgenda());
+
+  useEffect(() => {
+    let active = true;
+    fetchPublicAgenda().then((items) => {
+      if (active) setAllEvents(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const categories = ["Tous", ...new Set(allEvents.map((e) => e.categorie))];
   const eventsFiltres =

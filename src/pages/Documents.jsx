@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   FileText,
   Download,
@@ -17,6 +17,7 @@ import {
 import { comptesRendus, bulletins, documentsOfficiels } from "../data/documents";
 import { asset } from "../utils/asset";
 import { getPublicDocuments } from "../utils/publicContent";
+import { fetchPublicDocuments } from "../services/supabaseContent";
 
 function parseDateISO(dateStr) {
   if (!dateStr) return new Date().toISOString().slice(0, 10);
@@ -70,8 +71,17 @@ function BoutonTelechargement({ fichier, fichierNom, label = "Télécharger le P
 export default function Documents() {
   const [ongletActif, setOngletActif] = useState("cr");
   const [anneeFiltre, setAnneeFiltre] = useState("Toutes");
+  const [adminDocs, setAdminDocs] = useState(() => getPublicDocuments());
 
-  const adminDocs = getPublicDocuments();
+  useEffect(() => {
+    let active = true;
+    fetchPublicDocuments().then((docs) => {
+      if (active) setAdminDocs(docs);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const adminCR = adminDocs
     .filter((d) => d.categorie === "Comptes-rendus")
     .map((d) => ({

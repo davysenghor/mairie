@@ -1,5 +1,22 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { api, API_URL } from '../config/api';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
+
+const ADMIN_PERMISSIONS = {
+  gerer_demandes: true,
+  gerer_documents: true,
+  gerer_agents: true,
+};
+
+function agentFromSupabaseUser(user) {
+  return {
+    id: user.id,
+    nom_complet: user.user_metadata?.nom_complet || user.email,
+    nom: user.user_metadata?.nom || user.email,
+    email: user.email,
+    role: 'administrateur',
+  };
+}
 
 const AuthContext = createContext();
 
@@ -11,10 +28,39 @@ export function AuthProvider({ children }) {
 
   // Vérifier la connexion au chargement
   useEffect(() => {
+    if (isSupabaseConfigured) {
+      supabase.auth.getSession().then(({ data }) => {
+        const session = data?.session;
+        if (session?.user) {
+          setToken(session.access_token);
+          setAgent(agentFromSupabaseUser(session.user));
+          setPermissions(ADMIN_PERMISSIONS);
+        } else {
+          setToken(null);
+          setAgent(null);
+          setPermissions({});
+        }
+        setLoading(false);
+      });
+
+      const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (session?.user) {
+          setToken(session.access_token);
+          setAgent(agentFromSupabaseUser(session.user));
+          setPermissions(ADMIN_PERMISSIONS);
+        } else {
+          setToken(null);
+          setAgent(null);
+          setPermissions({});
+        }
+      });
+
+      return () => listener.subscription.unsubscribe();
+    }
+
     const storedToken = localStorage.getItem('authToken');
     if (storedToken) {
       setToken(storedToken);
-      // Vérifier que le token est encore valide
       verifyToken(storedToken);
     } else {
       setLoading(false);
@@ -73,6 +119,17 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     try {
+      if (isSupabaseConfigured) {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) {
+          throw new Error(error.message || 'Identifiants incorrects');
+        }
+        setToken(data.session.access_token);
+        setAgent(agentFromSupabaseUser(data.user));
+        setPermissions(ADMIN_PERMISSIONS);
+        return { success: true };
+      }
+
       // MODE TEST LOCAL - Connexion sans backend
       if (email === 'admin@tanaff.sn' && password === 'admin123') {
         const fakeAgent = {
@@ -125,6 +182,9 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
+    if (isSupabaseConfigured) {
+      supabase.auth.signOut();
+    }
     localStorage.removeItem('authToken');
     setToken(null);
     setAgent(null);
