@@ -16,12 +16,15 @@ import {
 } from "lucide-react";
 import { comptesRendus, bulletins, documentsOfficiels } from "../data/documents";
 import { asset } from "../utils/asset";
+import { getPublicDocuments } from "../utils/publicContent";
 
-const onglets = [
-  { id: "cr", label: "Comptes-rendus", icon: FileText, count: comptesRendus.length },
-  { id: "bulletins", label: "Bulletins Municipaux", icon: Newspaper, count: bulletins.length },
-  { id: "officiels", label: "Documents Officiels", icon: FolderOpen, count: documentsOfficiels.length },
-];
+function parseDateISO(dateStr) {
+  if (!dateStr) return new Date().toISOString().slice(0, 10);
+  const fr = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(dateStr);
+  if (fr) return `${fr[3]}-${fr[2]}-${fr[1]}`;
+  const d = new Date(dateStr);
+  return Number.isNaN(d.getTime()) ? new Date().toISOString().slice(0, 10) : d.toISOString().slice(0, 10);
+}
 
 const categorieIcons = {
   Planification: BarChart3,
@@ -42,12 +45,13 @@ function BadgeCategorie({ label }) {
   );
 }
 
-function BoutonTelechargement({ fichier, label = "Télécharger le PDF" }) {
+function BoutonTelechargement({ fichier, fichierNom, label = "Télécharger le PDF" }) {
   if (fichier) {
+    const href = fichier.startsWith("/") ? asset(fichier) : fichier;
     return (
       <a
-        href={fichier}
-        download
+        href={href}
+        download={fichierNom || true}
         className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-senegal-green text-white text-sm font-medium hover:bg-senegal-green/90 transition-all duration-200 hover:shadow-md group"
       >
         <Download size={15} className="group-hover:-translate-y-0.5 transition-transform" />
@@ -67,14 +71,64 @@ export default function Documents() {
   const [ongletActif, setOngletActif] = useState("cr");
   const [anneeFiltre, setAnneeFiltre] = useState("Toutes");
 
+  const adminDocs = getPublicDocuments();
+  const adminCR = adminDocs
+    .filter((d) => d.categorie === "Comptes-rendus")
+    .map((d) => ({
+      id: d.id,
+      titre: d.titre,
+      objet: d.description || "Document officiel publié par la mairie.",
+      date: d.dateAjout || "",
+      dateISO: parseDateISO(d.dateAjout),
+      pages: "-",
+      taille: d.fichierNom || "PDF",
+      fichier: d.fichier,
+      fichierNom: d.fichierNom,
+    }));
+  const adminBulletins = adminDocs
+    .filter((d) => d.categorie === "Bulletins Municipaux")
+    .map((d) => ({
+      id: d.id,
+      titre: d.titre,
+      periode: d.dateAjout || "Publication municipale",
+      description: d.description || "Bulletin municipal publié par la mairie de Tanaff.",
+      pages: "-",
+      taille: d.fichierNom || "PDF",
+      fichier: d.fichier,
+      fichierNom: d.fichierNom,
+    }));
+  const adminOfficiels = adminDocs
+    .filter((d) => d.categorie !== "Comptes-rendus" && d.categorie !== "Bulletins Municipaux")
+    .map((d) => ({
+      id: d.id,
+      titre: d.titre,
+      categorie: d.categorie || "Gouvernance",
+      description: d.description || "Document officiel mis à disposition par la mairie.",
+      date: d.dateAjout || "",
+      pages: "-",
+      taille: d.fichierNom || "PDF",
+      fichier: d.fichier,
+      fichierNom: d.fichierNom,
+    }));
+
+  const allCR = [...adminCR, ...comptesRendus];
+  const allBulletins = [...adminBulletins, ...bulletins];
+  const allOfficiels = [...adminOfficiels, ...documentsOfficiels];
+
+  const onglets = [
+    { id: "cr", label: "Comptes-rendus", icon: FileText, count: allCR.length },
+    { id: "bulletins", label: "Bulletins Municipaux", icon: Newspaper, count: allBulletins.length },
+    { id: "officiels", label: "Documents Officiels", icon: FolderOpen, count: allOfficiels.length },
+  ];
+
   // Années disponibles pour les CR
   const anneesDispos = ["Toutes", ...new Set(
-    comptesRendus.map((cr) => new Date(cr.dateISO).getFullYear().toString())
+    allCR.map((cr) => new Date(cr.dateISO).getFullYear().toString())
   ).values()].reverse();
 
   const crFiltres = anneeFiltre === "Toutes"
-    ? comptesRendus
-    : comptesRendus.filter((cr) => cr.dateISO.startsWith(anneeFiltre));
+    ? allCR
+    : allCR.filter((cr) => cr.dateISO.startsWith(anneeFiltre));
 
   return (
     <div className="bg-neutral-50 min-h-screen">
@@ -203,7 +257,7 @@ export default function Documents() {
 
                   {/* Bouton */}
                   <div className="flex-shrink-0 flex gap-2">
-                    <BoutonTelechargement fichier={cr.fichier} />
+                    <BoutonTelechargement fichier={cr.fichier} fichierNom={cr.fichierNom} />
                   </div>
                 </div>
               ))}
@@ -229,7 +283,7 @@ export default function Documents() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {bulletins.map((b) => (
+              {allBulletins.map((b) => (
                 <div key={b.id} className="bg-white rounded-2xl border border-neutral-200 hover:border-senegal-green/30 hover:shadow-md transition-all duration-200 overflow-hidden group">
                   {/* En-tête coloré */}
                   <div className="bg-gradient-to-br from-senegal-green to-emerald-700 p-6 relative overflow-hidden">
@@ -254,7 +308,7 @@ export default function Documents() {
                       <span className="flex items-center gap-1"><FileText size={12} /> {b.pages} pages</span>
                       <span className="flex items-center gap-1"><Download size={12} /> {b.taille}</span>
                     </div>
-                    <BoutonTelechargement fichier={b.fichier} label="Télécharger le bulletin" />
+                    <BoutonTelechargement fichier={b.fichier} fichierNom={b.fichierNom} label="Télécharger le bulletin" />
                   </div>
                 </div>
               ))}
@@ -273,7 +327,7 @@ export default function Documents() {
             </div>
 
             <div className="space-y-5">
-              {documentsOfficiels.map((doc) => {
+              {allOfficiels.map((doc) => {
                 const CatIcon = categorieIcons[doc.categorie] || FileText;
                 return (
                   <div
@@ -317,7 +371,7 @@ export default function Documents() {
 
                     {/* Bouton */}
                     <div className="flex-shrink-0">
-                      <BoutonTelechargement fichier={doc.fichier} label="Télécharger" />
+                      <BoutonTelechargement fichier={doc.fichier} fichierNom={doc.fichierNom} label="Télécharger" />
                     </div>
                   </div>
                 );

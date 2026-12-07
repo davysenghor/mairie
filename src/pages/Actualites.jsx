@@ -1,25 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Calendar, ArrowLeft, ArrowRight, Tag, Share2, Filter } from "lucide-react";
-import { news } from "../data/news";
 import LazyImage from "../components/LazyImage";
 import { asset } from "../utils/asset";
+import { getPublicNews } from "../utils/publicContent";
 
 function NewsList() {
   const [filter, setFilter] = useState("Tous");
-  const [allNews, setAllNews] = useState([]);
-
-  useEffect(() => {
-    // Charger les actualités de l'admin depuis localStorage
-    const adminNews = JSON.parse(localStorage.getItem('actualites_publiques') || '[]');
-    
-    // Filtrer seulement les actualités visibles
-    const visibleAdminNews = adminNews.filter(actu => actu.visible !== false);
-    
-    // Combiner avec les actualités statiques
-    const combined = [...visibleAdminNews, ...news];
-    setAllNews(combined);
-  }, []);
+  const allNews = getPublicNews();
   
   const categories = ["Tous", ...new Set(allNews.map((n) => n.categorie))];
   const filtered = filter === "Tous" ? allNews : allNews.filter((n) => n.categorie === filter);
@@ -201,7 +189,8 @@ function NewsList() {
 
 function NewsDetail() {
   const { id } = useParams();
-  const article = news.find((n) => n.id === parseInt(id));
+  const allNews = getPublicNews();
+  const article = allNews.find((n) => String(n.id) === String(id));
 
   if (!article) {
     return (
@@ -218,7 +207,7 @@ function NewsDetail() {
     );
   }
 
-  const autres = news.filter((n) => n.id !== article.id).slice(0, 3);
+  const autres = allNews.filter((n) => String(n.id) !== String(article.id)).slice(0, 3);
 
   return (
     <div className="bg-neutral-50">

@@ -1,4 +1,4 @@
-import { LogOut, User, FileText, Users, Newspaper, Calendar } from "lucide-react";
+import { LogOut, User, FileText, Users, Newspaper, Calendar, FolderOpen } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { commune } from "../data/commune";
@@ -83,6 +83,20 @@ export default function AdminNavbar() {
             >
               <Calendar size={18} />
               <span className="hidden md:inline">Agenda</span>
+            </NavLink>
+
+            <NavLink
+              to="/admin/documents"
+              className={({ isActive }) =>
+                `flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
+                  isActive
+                    ? "bg-senegal-green text-white"
+                    : "text-gray-700 hover:bg-gray-100"
+                }`
+              }
+            >
+              <FolderOpen size={18} />
+              <span className="hidden md:inline">Documents</span>
             </NavLink>
           </div>
 

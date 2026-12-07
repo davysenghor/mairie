@@ -5,14 +5,13 @@ import QuickAccess from "../components/QuickAccess";
 import NewsCard from "../components/NewsCard";
 import LazyImage from "../components/LazyImage";
 import { commune } from "../data/commune";
-import { news } from "../data/news";
-import { agendaEvents } from "../data/agenda";
+import { getPublicNews, getPublicAgenda } from "../utils/publicContent";
 
 const iconMap = { Users, Map, TreePalm, Home };
 
 export default function Accueil() {
-  const recentNews = news.slice(0, 3);
-  const upcomingEvents = agendaEvents.slice(0, 3);
+  const recentNews = getPublicNews().slice(0, 3);
+  const upcomingEvents = getPublicAgenda().slice(0, 3);
 
   return (
     <div>

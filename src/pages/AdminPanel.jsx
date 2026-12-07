@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { LogOut, FileText, Newspaper, Calendar, FolderOpen, User } from 'lucide-react';
 import { commune } from '../data/commune';
@@ -24,15 +25,15 @@ export default function AdminPanel() {
     setDemandes(demandesStockees);
 
     // Charger actualités
-    const actualitesStockees = JSON.parse(localStorage.getItem('actualites') || '[]');
+    const actualitesStockees = JSON.parse(localStorage.getItem('actualites_publiques') || '[]');
     setActualites(actualitesStockees);
 
     // Charger agenda
-    const agendaStocke = JSON.parse(localStorage.getItem('agenda') || '[]');
+    const agendaStocke = JSON.parse(localStorage.getItem('agenda_public') || '[]');
     setAgenda(agendaStocke);
 
     // Charger documents
-    const documentsStockes = JSON.parse(localStorage.getItem('documents_admin') || '[]');
+    const documentsStockes = JSON.parse(localStorage.getItem('documents_publics') || '[]');
     setDocuments(documentsStockes);
   };
 
@@ -135,19 +136,19 @@ function DemandesSection({ demandes, onReload }) {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <h2 className="text-2xl font-bold text-gray-900">Demandes de documents</h2>
-        <a
-          href="/#/admin/dashboard"
+        <Link
+          to="/admin/dashboard"
           className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
         >
           Voir le tableau de bord complet
-        </a>
+        </Link>
       </div>
       <div className="bg-white rounded-lg shadow p-6">
         <p className="text-gray-600">
           Pour gérer les demandes en détail, utilisez le{' '}
-          <a href="/#/admin/dashboard" className="text-green-600 hover:underline font-medium">
+          <Link to="/admin/dashboard" className="text-green-600 hover:underline font-medium">
             tableau de bord des demandes
-          </a>.
+          </Link>.
         </p>
         <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-yellow-50 p-4 rounded-lg">
@@ -174,19 +175,19 @@ function ActualitesSection({ actualites, onReload }) {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <h2 className="text-2xl font-bold text-gray-900">Gestion des Actualités</h2>
-        <a
-          href="/#/admin/actualites"
+        <Link
+          to="/admin/actualites"
           className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
         >
           Gérer les actualités
-        </a>
+        </Link>
       </div>
       <div className="bg-white rounded-lg shadow p-6">
         <p className="text-gray-600 mb-4">
           Utilisez la page{' '}
-          <a href="/#/admin/actualites" className="text-green-600 hover:underline font-medium">
+          <Link to="/admin/actualites" className="text-green-600 hover:underline font-medium">
             Gestion des actualités
-          </a>{' '}
+          </Link>{' '}
           pour ajouter, modifier ou supprimer des actualités.
         </p>
         <p className="text-sm text-gray-500">
@@ -203,19 +204,19 @@ function AgendaSection({ agenda, onReload }) {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <h2 className="text-2xl font-bold text-gray-900">Gestion de l'Agenda</h2>
-        <a
-          href="/#/admin/agenda"
+        <Link
+          to="/admin/agenda"
           className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
         >
           Gérer l'agenda
-        </a>
+        </Link>
       </div>
       <div className="bg-white rounded-lg shadow p-6">
         <p className="text-gray-600 mb-4">
           Utilisez la page{' '}
-          <a href="/#/admin/agenda" className="text-green-600 hover:underline font-medium">
+          <Link to="/admin/agenda" className="text-green-600 hover:underline font-medium">
             Gestion de l'agenda
-          </a>{' '}
+          </Link>{' '}
           pour ajouter, modifier ou supprimer des événements.
         </p>
         <p className="text-sm text-gray-500">
@@ -232,19 +233,19 @@ function DocumentsSection({ documents, onReload }) {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <h2 className="text-2xl font-bold text-gray-900">Gestion des Documents</h2>
-        <a
-          href="/#/admin/documents"
+        <Link
+          to="/admin/documents"
           className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
         >
           Gérer les documents
-        </a>
+        </Link>
       </div>
       <div className="bg-white rounded-lg shadow p-6">
         <p className="text-gray-600 mb-4">
           Utilisez la page{' '}
-          <a href="/#/admin/documents" className="text-green-600 hover:underline font-medium">
+          <Link to="/admin/documents" className="text-green-600 hover:underline font-medium">
             Gestion des documents
-          </a>{' '}
+          </Link>{' '}
           pour ajouter, modifier ou supprimer des documents officiels.
         </p>
         <p className="text-sm text-gray-500">
