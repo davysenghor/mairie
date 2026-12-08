@@ -94,7 +94,7 @@ export default function Navbar() {
 
             {/* Boutons CTA à droite */}
             <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
-              {/* Bouton Boîte à idées toujours visible avec bonnet de Noël */}
+              {/* Bouton Boîte à idées toujours visible avec bonnet de Noël SUPER ANIMÉ */}
               <NavLink
                 to="/boite-a-idees"
                 id="btn-boite-idees"
@@ -106,27 +106,58 @@ export default function Navbar() {
                   }`
                 }
               >
-                {/* Bonnet de Noël animé au-dessus du bouton */}
-                <div className="absolute -top-6 -right-2 z-10">
-                  <div className="relative w-8 h-8" style={{ animation: 'bounceSlow 3s ease-in-out infinite' }}>
+                {/* Bonnet de Noël ULTRA ANIMÉ avec effets créatifs */}
+                <div className="absolute -top-7 -right-3 z-10">
+                  {/* Flocons de neige autour du bonnet */}
+                  <div className="absolute -top-2 -left-2 w-1 h-1 bg-white rounded-full animate-snow opacity-70" style={{ animationDelay: '0s' }}/>
+                  <div className="absolute -top-1 right-2 w-1 h-1 bg-white rounded-full animate-snow opacity-60" style={{ animationDelay: '0.5s' }}/>
+                  <div className="absolute top-2 -left-3 w-1 h-1 bg-white rounded-full animate-snow opacity-50" style={{ animationDelay: '1s' }}/>
+                  
+                  {/* Bonnet avec animations combinées */}
+                  <div className="relative w-9 h-9" style={{ 
+                    animation: 'bounceSlow 3s ease-in-out infinite, swing 4s ease-in-out infinite' 
+                  }}>
+                    
+                    {/* Triangle rouge du bonnet avec rotation */}
                     <div 
-                      className="absolute w-7 h-7 bg-gradient-to-br from-red-500 to-red-700 shadow-lg"
+                      className="absolute w-8 h-8 bg-gradient-to-br from-red-400 via-red-600 to-red-800 shadow-2xl"
                       style={{ 
                         clipPath: 'polygon(50% 0%, 10% 90%, 90% 90%)',
                         transform: 'rotate(-15deg)',
+                        filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.4))',
                         animation: 'wiggle 2.5s ease-in-out infinite'
                       }}
+                    >
+                      {/* Reflet brillant animé */}
+                      <div className="absolute top-2 left-2 w-2 h-2 bg-white/60 rounded-full blur-sm animate-sparkle"></div>
+                    </div>
+                    
+                    {/* Bordure blanche pelucheuse */}
+                    <div 
+                      className="absolute bottom-2 left-1 right-1 h-1.5 bg-white rounded-full shadow-lg"
+                      style={{ transform: 'rotate(-15deg)' }}
                     />
-                    <div className="absolute bottom-1 left-0.5 right-0.5 h-1.5 bg-white rounded-full shadow" style={{ transform: 'rotate(-15deg)' }}/>
-                    <div className="absolute -top-0.5 right-0 w-2.5 h-2.5 bg-white rounded-full shadow-md" style={{ animation: 'pulse 2s infinite' }}/>
+                    
+                    {/* Pompon avec glow pulsant */}
+                    <div 
+                      className="absolute -top-1 right-0.5 w-3 h-3 bg-white rounded-full animate-pulse-glow"
+                      style={{ 
+                        boxShadow: '0 0 15px rgba(255,255,255,0.8), 0 0 25px rgba(255,255,255,0.5), inset 0 0 5px rgba(200,200,200,0.3)'
+                      }}
+                    />
+                    
+                    {/* Étoiles scintillantes autour */}
+                    <div className="absolute -top-3 left-1 text-yellow-200 text-xs animate-sparkle" style={{ animationDelay: '0.3s' }}>✨</div>
+                    <div className="absolute top-1 -right-3 text-yellow-200 text-xs animate-sparkle" style={{ animationDelay: '0.7s' }}>✨</div>
                   </div>
                 </div>
+                
                 <Lightbulb size={16} />
                 Boîte à idées
               </NavLink>
             </div>
 
-            {/* Actions mobiles : Boîte à idées à côté du menu avec bonnet */}
+            {/* Actions mobiles : Boîte à idées à côté du menu avec bonnet ANIMÉ */}
             <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 lg:hidden">
               <NavLink
                 to="/boite-a-idees"
@@ -138,19 +169,28 @@ export default function Navbar() {
                   }`
                 }
               >
-                {/* Bonnet de Noël animé mobile */}
-                <div className="absolute -top-5 -right-1 z-10">
-                  <div className="relative w-7 h-7" style={{ animation: 'bounceSlow 3s ease-in-out infinite' }}>
+                {/* Bonnet de Noël animé mobile avec effets */}
+                <div className="absolute -top-6 -right-1 z-10">
+                  {/* Petit flocon */}
+                  <div className="absolute -top-1 left-1 w-0.5 h-0.5 bg-white rounded-full animate-snow opacity-70"/>
+                  
+                  <div className="relative w-7 h-7" style={{ animation: 'bounceSlow 3s ease-in-out infinite, swing 4s ease-in-out infinite' }}>
                     <div 
-                      className="absolute w-6 h-6 bg-gradient-to-br from-red-500 to-red-700 shadow-lg"
+                      className="absolute w-6 h-6 bg-gradient-to-br from-red-400 via-red-600 to-red-800 shadow-lg"
                       style={{ 
                         clipPath: 'polygon(50% 0%, 10% 90%, 90% 90%)',
                         transform: 'rotate(-15deg)',
                         animation: 'wiggle 2.5s ease-in-out infinite'
                       }}
-                    />
+                    >
+                      <div className="absolute top-1.5 left-1.5 w-1.5 h-1.5 bg-white/60 rounded-full blur-sm animate-sparkle"></div>
+                    </div>
                     <div className="absolute bottom-1 left-0.5 right-0.5 h-1 bg-white rounded-full shadow" style={{ transform: 'rotate(-15deg)' }}/>
-                    <div className="absolute -top-0.5 right-0 w-2 h-2 bg-white rounded-full shadow-md" style={{ animation: 'pulse 2s infinite' }}/>
+                    <div 
+                      className="absolute -top-0.5 right-0 w-2 h-2 bg-white rounded-full animate-pulse-glow"
+                      style={{ boxShadow: '0 0 10px rgba(255,255,255,0.7)' }}
+                    />
+                    <div className="absolute -top-2 left-0 text-yellow-200 text-[8px] animate-sparkle">✨</div>
                   </div>
                 </div>
                 <Lightbulb size={15} className="flex-shrink-0" />

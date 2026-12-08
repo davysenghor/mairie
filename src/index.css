@@ -79,17 +79,17 @@
     }
   }
   
-  /* Animations bonnet de Noël */
+  /* Animations bonnet de Noël - VERSION CREATIVE */
   .animate-bounce-slow {
     animation: bounceSlow 3s ease-in-out infinite;
   }
   
   @keyframes bounceSlow {
     0%, 100% {
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
     }
     50% {
-      transform: translateY(-15px);
+      transform: translateY(-15px) scale(1.05);
     }
   }
   
@@ -102,10 +102,101 @@
       transform: rotate(-12deg);
     }
     25% {
-      transform: rotate(-8deg);
+      transform: rotate(-8deg) translateX(-2px);
+    }
+    50% {
+      transform: rotate(-16deg) translateX(2px);
     }
     75% {
-      transform: rotate(-16deg);
+      transform: rotate(-10deg) translateX(-1px);
+    }
+  }
+  
+  /* Animation de rotation complète */
+  .animate-spin-slow {
+    animation: spinSlow 8s linear infinite;
+  }
+  
+  @keyframes spinSlow {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  
+  /* Animation de balancement doux */
+  .animate-swing {
+    animation: swing 3s ease-in-out infinite;
+    transform-origin: top center;
+  }
+  
+  @keyframes swing {
+    0%, 100% {
+      transform: rotate(-15deg);
+    }
+    50% {
+      transform: rotate(15deg);
+    }
+  }
+  
+  /* Animation de pulsation avec glow */
+  .animate-pulse-glow {
+    animation: pulseGlow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  
+  @keyframes pulseGlow {
+    0%, 100% {
+      opacity: 1;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.5), 0 0 20px rgba(255, 255, 255, 0.3);
+    }
+    50% {
+      opacity: 0.8;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 0 30px rgba(255, 255, 255, 0.5);
+    }
+  }
+  
+  /* Animation de scintillement */
+  .animate-sparkle {
+    animation: sparkle 1.5s ease-in-out infinite;
+  }
+  
+  @keyframes sparkle {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    25% {
+      opacity: 0.5;
+      transform: scale(0.95);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+    75% {
+      opacity: 0.7;
+      transform: scale(0.98);
+    }
+  }
+  
+  /* Animation de neige tombante */
+  .animate-snow {
+    animation: snow 3s linear infinite;
+  }
+  
+  @keyframes snow {
+    0% {
+      transform: translateY(-10px) translateX(0);
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(50px) translateX(10px);
+      opacity: 0;
     }
   }
   
