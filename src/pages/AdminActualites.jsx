@@ -225,64 +225,60 @@ export default function AdminActualites() {
 
                     {/* Contenu */}
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-2">
-                            <h3 className="text-lg font-bold text-gray-900 truncate">
-                              {actu.titre}
-                            </h3>
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                              {actu.categorie}
-                            </span>
-                            {!actu.visible && (
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                <EyeOff size={12} className="mr-1" />
-                                Masqué
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-sm text-gray-600 mb-2">
-                            {actu.extrait}
-                          </p>
-                          <div className="flex items-center gap-4 text-xs text-gray-500">
-                            <span className="flex items-center gap-1">
-                              <Calendar size={14} />
-                              {actu.date}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Actions */}
-                        <div className="flex flex-col gap-2 ml-4">
-                          <button
-                            onClick={() => toggleVisible(actu.id)}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all shadow-sm ${
-                              actu.visible 
-                                ? 'bg-green-600 text-white hover:bg-green-700' 
-                                : 'bg-gray-400 text-white hover:bg-gray-500'
-                            }`}
-                          >
-                            {actu.visible ? <Eye size={16} /> : <EyeOff size={16} />}
-                            <span className="text-sm whitespace-nowrap">
-                              {actu.visible ? 'Masquer' : 'Afficher'}
-                            </span>
-                          </button>
-                          <button
-                            onClick={() => ouvrirModal(actu)}
-                            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-all shadow-sm"
-                          >
-                            <Edit size={16} />
-                            <span className="text-sm whitespace-nowrap">Modifier</span>
-                          </button>
-                          <button
-                            onClick={() => supprimerActualite(actu.id)}
-                            className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-all shadow-sm"
-                          >
-                            <Trash2 size={16} />
-                            <span className="text-sm whitespace-nowrap">Supprimer</span>
-                          </button>
-                        </div>
+                      <div className="flex items-center gap-3 mb-2">
+                        <h3 className="text-lg font-bold text-gray-900 truncate">
+                          {actu.titre}
+                        </h3>
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                          {actu.categorie}
+                        </span>
+                        {!actu.visible && (
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                            <EyeOff size={12} className="mr-1" />
+                            Masqué
+                          </span>
+                        )}
                       </div>
+                      <p className="text-sm text-gray-600 mb-2">
+                        {actu.extrait}
+                      </p>
+                      <div className="flex items-center gap-4 text-xs text-gray-500">
+                        <span className="flex items-center gap-1">
+                          <Calendar size={14} />
+                          {actu.date}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex flex-col gap-2 ml-4 flex-shrink-0">
+                      <button
+                        onClick={() => toggleVisible(actu.id)}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all shadow-sm ${
+                          actu.visible 
+                            ? 'bg-green-600 text-white hover:bg-green-700' 
+                            : 'bg-gray-400 text-white hover:bg-gray-500'
+                        }`}
+                      >
+                        {actu.visible ? <Eye size={16} /> : <EyeOff size={16} />}
+                        <span className="text-sm whitespace-nowrap">
+                          {actu.visible ? 'Masquer' : 'Afficher'}
+                        </span>
+                      </button>
+                      <button
+                        onClick={() => ouvrirModal(actu)}
+                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-all shadow-sm"
+                      >
+                        <Edit size={16} />
+                        <span className="text-sm whitespace-nowrap">Modifier</span>
+                      </button>
+                      <button
+                        onClick={() => supprimerActualite(actu.id)}
+                        className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-all shadow-sm"
+                      >
+                        <Trash2 size={16} />
+                        <span className="text-sm whitespace-nowrap">Supprimer</span>
+                      </button>
                     </div>
                   </div>
                 </div>
