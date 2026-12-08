@@ -241,7 +241,7 @@ export default function AdminActualites() {
                               </span>
                             )}
                           </div>
-                          <p className="text-sm text-gray-600 mb-2 line-clamp-3">
+                          <p className="text-sm text-gray-600 mb-2">
                             {actu.extrait}
                           </p>
                           <div className="flex items-center gap-4 text-xs text-gray-500">
