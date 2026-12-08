@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { LogOut, FileText, Newspaper, Calendar, FolderOpen, User } from 'lucide-react';
-import { commune } from '../data/commune';
-import { asset } from '../utils/asset';
+import { FileText, Newspaper, Calendar, FolderOpen } from 'lucide-react';
+import AdminNavbar from '../components/AdminNavbar';
 import {
   fetchAdminActualites,
   fetchAdminAgenda,
@@ -11,7 +10,7 @@ import {
 } from '../services/supabaseContent';
 
 export default function AdminPanel() {
-  const { agent, logout } = useAuth();
+  const { agent } = useAuth();
   const [activeTab, setActiveTab] = useState('demandes');
   
   // États pour chaque section
@@ -48,65 +47,27 @@ export default function AdminPanel() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <nav className="bg-white shadow-md border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
-            <div className="flex items-center gap-3">
-              <img
-                src={asset("/images/logo-tanaff.jpg")}
-                alt="Logo"
-                className="w-14 h-14 rounded-full"
-              />
-              <div>
-                <h1 className="text-lg font-bold text-gray-900">
-                  Administration - {commune.nomComplet}
-                </h1>
-                <p className="text-xs text-gray-500">Gestion du contenu du site</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-lg">
-                <User size={18} className="text-gray-600" />
-                <div>
-                  <p className="text-sm font-medium text-gray-900">
-                    {agent?.nom_complet || agent?.nom || 'Administrateur'}
-                  </p>
-                  <p className="text-xs text-gray-500">Admin</p>
-                </div>
-              </div>
-
-              <button
-                onClick={logout}
-                className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
-              >
-                <LogOut size={18} />
-                <span className="hidden md:inline">Déconnexion</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
+      {/* Utiliser AdminNavbar avec menu hamburger */}
+      <AdminNavbar />
 
       {/* Tabs */}
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex gap-1">
+          <div className="flex overflow-x-auto gap-1">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               return (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-6 py-4 font-medium transition-colors relative ${
+                  className={`flex items-center gap-2 px-4 sm:px-6 py-3 sm:py-4 font-medium transition-colors relative whitespace-nowrap text-sm sm:text-base ${
                     activeTab === tab.id
                       ? 'text-green-600 border-b-2 border-green-600'
                       : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
-                  <Icon size={20} />
-                  {tab.label}
+                  <Icon size={18} />
+                  <span className="hidden sm:inline">{tab.label}</span>
                   <span className={`ml-1 px-2 py-0.5 text-xs rounded-full ${
                     activeTab === tab.id
                       ? 'bg-green-100 text-green-700'
