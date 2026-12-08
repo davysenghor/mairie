@@ -149,33 +149,57 @@ export default function BoiteAIdees() {
   return (
     <div className="bg-neutral-50">
       {/* Hero */}
-      <section className="relative h-64 md:h-72 flex items-center overflow-hidden">
+      <section className="relative h-80 md:h-96 flex items-center overflow-visible pt-20">
         <div className="absolute inset-0 z-0 bg-gradient-to-br from-senegal-green to-senegal-green/80" />
         <div
           className="absolute inset-0 z-0 opacity-10"
           style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")" }}
         />
         
-        {/* Bonnet de Père Noël animé */}
-        <div className="absolute top-6 left-1/2 transform -translate-x-1/2 z-20">
-          <div className="relative santa-hat-container">
-            <div className="relative w-20 h-20 animate-bounce-slow">
-              {/* Partie rouge principale du bonnet */}
+        {/* Bonnet de Père Noël animé - VERSION TRÈS VISIBLE */}
+        <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-30">
+          <div className="relative">
+            {/* Conteneur du bonnet avec animation bounce */}
+            <div className="relative w-32 h-32" style={{ animation: 'bounceSlow 3s ease-in-out infinite' }}>
+              
+              {/* Triangle rouge du bonnet */}
               <div 
-                className="absolute inset-0 bg-gradient-to-br from-red-500 via-red-600 to-red-700 transform -rotate-12 animate-wiggle shadow-2xl"
+                className="absolute w-28 h-28 bg-gradient-to-br from-red-500 via-red-600 to-red-800 shadow-2xl"
                 style={{ 
-                  clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)',
-                  filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.4))',
-                  transformOrigin: 'bottom center'
+                  clipPath: 'polygon(50% 0%, 10% 90%, 90% 90%)',
+                  transform: 'rotate(-15deg)',
+                  transformOrigin: 'center bottom',
+                  filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.5))',
+                  animation: 'wiggle 2.5s ease-in-out infinite'
                 }}
               >
-                {/* Brillance sur le bonnet */}
-                <div className="absolute top-3 left-3 w-5 h-5 bg-white/40 rounded-full blur-sm"></div>
+                {/* Reflet sur le bonnet */}
+                <div className="absolute top-6 left-6 w-8 h-8 bg-white/30 rounded-full blur-md"></div>
               </div>
-              {/* Bordure blanche du bas */}
-              <div className="absolute bottom-0 left-0 right-0 h-4 bg-white rounded-full shadow-lg transform -rotate-12"></div>
+              
+              {/* Bordure blanche pelucheuse */}
+              <div 
+                className="absolute bottom-6 left-2 right-2 h-5 bg-white rounded-full shadow-xl"
+                style={{ 
+                  transform: 'rotate(-15deg)',
+                  boxShadow: '0 4px 10px rgba(0,0,0,0.3), inset 0 2px 4px rgba(0,0,0,0.1)'
+                }}
+              ></div>
+              
               {/* Pompon blanc au bout */}
-              <div className="absolute -top-1 -right-1 w-7 h-7 bg-white rounded-full shadow-xl animate-pulse"></div>
+              <div 
+                className="absolute -top-2 right-4 w-10 h-10 bg-white rounded-full shadow-2xl"
+                style={{ 
+                  animation: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                  boxShadow: '0 6px 20px rgba(0,0,0,0.4), 0 0 20px rgba(255,255,255,0.8)'
+                }}
+              ></div>
+              
+            </div>
+            
+            {/* Texte Joyeux Noël optionnel */}
+            <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 whitespace-nowrap">
+              <span className="text-xs font-bold text-white drop-shadow-lg">🎄 Joyeuses Fêtes 🎄</span>
             </div>
           </div>
         </div>
