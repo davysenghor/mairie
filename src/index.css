@@ -79,6 +79,36 @@
     }
   }
   
+  /* Animations bonnet de Noël */
+  .animate-bounce-slow {
+    animation: bounceSlow 3s ease-in-out infinite;
+  }
+  
+  @keyframes bounceSlow {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-15px);
+    }
+  }
+  
+  .animate-wiggle {
+    animation: wiggle 2.5s ease-in-out infinite;
+  }
+  
+  @keyframes wiggle {
+    0%, 100% {
+      transform: rotate(-12deg);
+    }
+    25% {
+      transform: rotate(-8deg);
+    }
+    75% {
+      transform: rotate(-16deg);
+    }
+  }
+  
   /* Améliorer le contraste pour l'accessibilité */
   .high-contrast {
     color: #000;

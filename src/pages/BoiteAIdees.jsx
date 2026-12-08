@@ -155,6 +155,31 @@ export default function BoiteAIdees() {
           className="absolute inset-0 z-0 opacity-10"
           style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")" }}
         />
+        
+        {/* Bonnet de Père Noël animé */}
+        <div className="absolute top-6 left-1/2 transform -translate-x-1/2 z-20">
+          <div className="relative santa-hat-container">
+            <div className="relative w-20 h-20 animate-bounce-slow">
+              {/* Partie rouge principale du bonnet */}
+              <div 
+                className="absolute inset-0 bg-gradient-to-br from-red-500 via-red-600 to-red-700 transform -rotate-12 animate-wiggle shadow-2xl"
+                style={{ 
+                  clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)',
+                  filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.4))',
+                  transformOrigin: 'bottom center'
+                }}
+              >
+                {/* Brillance sur le bonnet */}
+                <div className="absolute top-3 left-3 w-5 h-5 bg-white/40 rounded-full blur-sm"></div>
+              </div>
+              {/* Bordure blanche du bas */}
+              <div className="absolute bottom-0 left-0 right-0 h-4 bg-white rounded-full shadow-lg transform -rotate-12"></div>
+              {/* Pompon blanc au bout */}
+              <div className="absolute -top-1 -right-1 w-7 h-7 bg-white rounded-full shadow-xl animate-pulse"></div>
+            </div>
+          </div>
+        </div>
+
         <div className="container-mairie relative z-10">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
