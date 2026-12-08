@@ -1,4 +1,26 @@
-# React + Vite
+# Site de la Commune de Tanaff 🇸🇳
+
+Site officiel de la Commune de Tanaff, Moyenne-Casamance, Région de Sédhiou, Sénégal.
+
+## 🚀 Technologies
+
+- React + Vite
+- Supabase (Base de données)
+- Tailwind CSS
+- React Router
+
+## 📦 Installation
+
+```bash
+npm install
+npm run dev
+```
+
+## 🌐 Site en ligne
+
+https://davysenghor.github.io/mairie/
+
+---
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
