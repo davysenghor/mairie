@@ -174,21 +174,21 @@ export default function AdminActualites() {
     <div className="min-h-screen bg-gray-50">
       <AdminNavbar />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* En-tête */}
-        <div className="flex justify-between items-center mb-8">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6 sm:mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Gestion des Actualités</h1>
-            <p className="mt-2 text-gray-600">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Gestion des Actualités</h1>
+            <p className="mt-1 sm:mt-2 text-sm sm:text-base text-gray-600">
               Publiez et gérez les actualités visibles sur le site public
             </p>
           </div>
           <button
             onClick={() => ouvrirModal()}
-            className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors shadow-lg hover:shadow-xl"
+            className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors shadow-lg hover:shadow-xl whitespace-nowrap"
           >
             <Plus size={20} />
-            Nouvelle actualité
+            <span className="text-sm sm:text-base">Nouvelle actualité</span>
           </button>
         </div>
 
@@ -210,8 +210,81 @@ export default function AdminActualites() {
           ) : (
             <div className="divide-y divide-gray-200">
               {actualites.map((actu) => (
-                <div key={actu.id} className="p-6 hover:bg-gray-50 transition-colors">
-                  <div className="flex gap-6">
+                <div key={actu.id} className="p-4 sm:p-6 hover:bg-gray-50 transition-colors">
+                  {/* Version Mobile */}
+                  <div className="lg:hidden">
+                    <div className="flex gap-3 mb-3">
+                      {/* Image miniature mobile */}
+                      {actu.image && (
+                        <div className="flex-shrink-0">
+                          <img 
+                            src={actu.image} 
+                            alt={actu.titre}
+                            className="w-20 h-20 object-cover rounded-lg shadow-sm"
+                          />
+                        </div>
+                      )}
+                      
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-base font-bold text-gray-900 mb-1 line-clamp-2">
+                          {actu.titre}
+                        </h3>
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                            {actu.categorie}
+                          </span>
+                          {!actu.visible && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                              <EyeOff size={10} className="mr-1" />
+                              Masqué
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 text-xs text-gray-500">
+                          <Calendar size={12} />
+                          <span>{actu.date}</span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <p className="text-sm text-gray-600 mb-3 line-clamp-3">
+                      {actu.extrait}
+                    </p>
+                    
+                    {/* Actions mobile - 3 boutons empilés */}
+                    <div className="flex flex-col gap-2">
+                      <button
+                        onClick={() => toggleVisible(actu.id)}
+                        className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-medium transition-all shadow-sm ${
+                          actu.visible 
+                            ? 'bg-green-600 text-white hover:bg-green-700' 
+                            : 'bg-gray-400 text-white hover:bg-gray-500'
+                        }`}
+                      >
+                        {actu.visible ? <Eye size={16} /> : <EyeOff size={16} />}
+                        <span className="text-sm">
+                          {actu.visible ? 'Masquer' : 'Afficher'}
+                        </span>
+                      </button>
+                      <button
+                        onClick={() => ouvrirModal(actu)}
+                        className="flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-all shadow-sm"
+                      >
+                        <Edit size={16} />
+                        <span className="text-sm">Modifier</span>
+                      </button>
+                      <button
+                        onClick={() => supprimerActualite(actu.id)}
+                        className="flex items-center justify-center gap-2 px-4 py-2.5 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-all shadow-sm"
+                      >
+                        <Trash2 size={16} />
+                        <span className="text-sm">Supprimer</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Version Desktop */}
+                  <div className="hidden lg:flex gap-6">
                     {/* Image miniature */}
                     {actu.image && (
                       <div className="flex-shrink-0">
