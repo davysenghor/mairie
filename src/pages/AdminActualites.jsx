@@ -241,7 +241,7 @@ export default function AdminActualites() {
                               </span>
                             )}
                           </div>
-                          <p className="text-sm text-gray-600 mb-2 line-clamp-2">
+                          <p className="text-sm text-gray-600 mb-2 line-clamp-3">
                             {actu.extrait}
                           </p>
                           <div className="flex items-center gap-4 text-xs text-gray-500">
@@ -253,31 +253,33 @@ export default function AdminActualites() {
                         </div>
 
                         {/* Actions */}
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-col gap-2 ml-4">
                           <button
                             onClick={() => toggleVisible(actu.id)}
-                            className={`p-2 rounded-lg transition-colors ${
+                            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all shadow-sm ${
                               actu.visible 
-                                ? 'text-green-600 hover:bg-green-50' 
-                                : 'text-gray-400 hover:bg-gray-100'
+                                ? 'bg-green-600 text-white hover:bg-green-700' 
+                                : 'bg-gray-400 text-white hover:bg-gray-500'
                             }`}
-                            title={actu.visible ? 'Masquer' : 'Afficher'}
                           >
-                            {actu.visible ? <Eye size={18} /> : <EyeOff size={18} />}
+                            {actu.visible ? <Eye size={16} /> : <EyeOff size={16} />}
+                            <span className="text-sm whitespace-nowrap">
+                              {actu.visible ? 'Masquer' : 'Afficher'}
+                            </span>
                           </button>
                           <button
                             onClick={() => ouvrirModal(actu)}
-                            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                            title="Modifier"
+                            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-all shadow-sm"
                           >
-                            <Edit size={18} />
+                            <Edit size={16} />
+                            <span className="text-sm whitespace-nowrap">Modifier</span>
                           </button>
                           <button
                             onClick={() => supprimerActualite(actu.id)}
-                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                            title="Supprimer"
+                            className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-all shadow-sm"
                           >
-                            <Trash2 size={18} />
+                            <Trash2 size={16} />
+                            <span className="text-sm whitespace-nowrap">Supprimer</span>
                           </button>
                         </div>
                       </div>
