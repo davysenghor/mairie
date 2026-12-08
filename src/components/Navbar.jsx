@@ -94,35 +94,65 @@ export default function Navbar() {
 
             {/* Boutons CTA à droite */}
             <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
-              {/* Bouton Boîte à idées toujours visible */}
+              {/* Bouton Boîte à idées toujours visible avec bonnet de Noël */}
               <NavLink
                 to="/boite-a-idees"
                 id="btn-boite-idees"
                 className={({ isActive }) =>
-                  `inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 shadow-sm ${
+                  `relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 shadow-sm ${
                     isActive
                       ? "bg-senegal-green text-white shadow-md"
                       : "bg-senegal-green text-white hover:bg-senegal-green/90 hover:shadow-md hover:-translate-y-0.5"
                   }`
                 }
               >
+                {/* Bonnet de Noël animé au-dessus du bouton */}
+                <div className="absolute -top-6 -right-2 z-10">
+                  <div className="relative w-8 h-8" style={{ animation: 'bounceSlow 3s ease-in-out infinite' }}>
+                    <div 
+                      className="absolute w-7 h-7 bg-gradient-to-br from-red-500 to-red-700 shadow-lg"
+                      style={{ 
+                        clipPath: 'polygon(50% 0%, 10% 90%, 90% 90%)',
+                        transform: 'rotate(-15deg)',
+                        animation: 'wiggle 2.5s ease-in-out infinite'
+                      }}
+                    />
+                    <div className="absolute bottom-1 left-0.5 right-0.5 h-1.5 bg-white rounded-full shadow" style={{ transform: 'rotate(-15deg)' }}/>
+                    <div className="absolute -top-0.5 right-0 w-2.5 h-2.5 bg-white rounded-full shadow-md" style={{ animation: 'pulse 2s infinite' }}/>
+                  </div>
+                </div>
                 <Lightbulb size={16} />
                 Boîte à idées
               </NavLink>
             </div>
 
-            {/* Actions mobiles : Boîte à idées à côté du menu */}
+            {/* Actions mobiles : Boîte à idées à côté du menu avec bonnet */}
             <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 lg:hidden">
               <NavLink
                 to="/boite-a-idees"
                 className={({ isActive }) =>
-                  `inline-flex items-center gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap transition-all duration-200 shadow-sm ${
+                  `relative inline-flex items-center gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap transition-all duration-200 shadow-sm ${
                     isActive
                       ? "bg-senegal-green text-white shadow-md ring-2 ring-senegal-green/30"
                       : "bg-senegal-green text-white hover:bg-senegal-green/90"
                   }`
                 }
               >
+                {/* Bonnet de Noël animé mobile */}
+                <div className="absolute -top-5 -right-1 z-10">
+                  <div className="relative w-7 h-7" style={{ animation: 'bounceSlow 3s ease-in-out infinite' }}>
+                    <div 
+                      className="absolute w-6 h-6 bg-gradient-to-br from-red-500 to-red-700 shadow-lg"
+                      style={{ 
+                        clipPath: 'polygon(50% 0%, 10% 90%, 90% 90%)',
+                        transform: 'rotate(-15deg)',
+                        animation: 'wiggle 2.5s ease-in-out infinite'
+                      }}
+                    />
+                    <div className="absolute bottom-1 left-0.5 right-0.5 h-1 bg-white rounded-full shadow" style={{ transform: 'rotate(-15deg)' }}/>
+                    <div className="absolute -top-0.5 right-0 w-2 h-2 bg-white rounded-full shadow-md" style={{ animation: 'pulse 2s infinite' }}/>
+                  </div>
+                </div>
                 <Lightbulb size={15} className="flex-shrink-0" />
                 <span>Boîte à idées</span>
               </NavLink>
