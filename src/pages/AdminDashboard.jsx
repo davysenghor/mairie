@@ -98,46 +98,48 @@ export default function AdminDashboard() {
 
       <div className="flex-1 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">Tableau de bord - Demandes</h1>
-            <p className="mt-2 text-gray-600">
+          <div className="mb-6 sm:mb-8">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Tableau de bord - Demandes</h1>
+            <p className="mt-2 text-sm sm:text-base text-gray-600">
               Connecté: <span className="font-semibold">{agent?.nom}</span>
               {agent?.role && <span className="ml-2 px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">{agent.role}</span>}
             </p>
           </div>
 
           {/* Statistiques */}
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6 sm:mb-8">
             {statuts.filter(s => s.value !== 'tous').map(statut => {
               const count = demandes.filter(d => d.statut === statut.value).length;
               return (
-                <div key={statut.value} className="bg-white rounded-lg shadow p-6">
-                  <div className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${statut.color} mb-2`}>
+                <div key={statut.value} className="bg-white rounded-lg shadow p-4 sm:p-6">
+                  <div className={`inline-block px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium ${statut.color} mb-2`}>
                     {statut.label}
                   </div>
-                  <p className="text-3xl font-bold text-gray-900">{count}</p>
+                  <p className="text-2xl sm:text-3xl font-bold text-gray-900">{count}</p>
                 </div>
               );
             })}
           </div>
 
           {/* Filtres */}
-          <div className="bg-white rounded-lg shadow mb-6 p-4">
-            <div className="flex items-center gap-4 flex-wrap">
-              <span className="font-medium text-gray-700">Filtrer par statut:</span>
-              {statuts.map(statut => (
-                <button
-                  key={statut.value}
-                  onClick={() => setFiltreStatut(statut.value)}
-                  className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-                    filtreStatut === statut.value
-                      ? 'bg-green-600 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
-                >
-                  {statut.label} ({demandes.filter(d => statut.value === 'tous' || d.statut === statut.value).length})
-                </button>
-              ))}
+          <div className="bg-white rounded-lg shadow mb-4 sm:mb-6 p-3 sm:p-4">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+              <span className="font-medium text-gray-700 text-sm sm:text-base">Filtrer par statut:</span>
+              <div className="flex flex-wrap items-center gap-2">
+                {statuts.map(statut => (
+                  <button
+                    key={statut.value}
+                    onClick={() => setFiltreStatut(statut.value)}
+                    className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-sm font-medium transition-colors ${
+                      filtreStatut === statut.value
+                        ? 'bg-green-600 text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }`}
+                  >
+                    {statut.label} ({demandes.filter(d => statut.value === 'tous' || d.statut === statut.value).length})
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -148,7 +150,8 @@ export default function AdminDashboard() {
           )}
 
           {/* Liste des demandes */}
-          <div className="bg-white rounded-lg shadow overflow-hidden">
+          {/* Version desktop - Tableau */}
+          <div className="hidden lg:block bg-white rounded-lg shadow overflow-hidden">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
@@ -208,6 +211,65 @@ export default function AdminDashboard() {
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* Version mobile - Cartes */}
+          <div className="lg:hidden space-y-4">
+            {demandesFiltrees.length === 0 ? (
+              <div className="bg-white rounded-lg shadow p-6 text-center text-gray-500">
+                Aucune demande trouvée
+              </div>
+            ) : (
+              demandesFiltrees.map(demande => (
+                <div key={demande.id} className="bg-white rounded-lg shadow p-4">
+                  <div className="flex justify-between items-start mb-3">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-mono text-sm font-semibold text-gray-900 mb-1">
+                        {demande.numero_suivi}
+                      </p>
+                      <p className="text-sm font-medium text-gray-900 truncate">
+                        {demande.nom_complet}
+                      </p>
+                      <p className="text-xs text-gray-500">{demande.telephone}</p>
+                    </div>
+                    <select
+                      value={demande.statut}
+                      onChange={(e) => changerStatut(demande.id, e.target.value)}
+                      className={`px-2 py-1 rounded-full text-xs font-medium ${getStatutColor(demande.statut)} border-0 cursor-pointer ml-2 flex-shrink-0`}
+                    >
+                      {statuts.filter(s => s.value !== 'tous').map(s => (
+                        <option key={s.value} value={s.value}>{s.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  
+                  <div className="space-y-2 mb-3 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Type:</span>
+                      <span className="font-medium text-gray-900">{demande.type_document}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Montant:</span>
+                      <span className="font-semibold text-green-600">{demande.montant} FCFA</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Date:</span>
+                      <span className="text-gray-700 text-xs">{formaterDate(demande.date_demande)}</span>
+                    </div>
+                  </div>
+                  
+                  <button
+                    onClick={() => {
+                      setSelectedDemande(demande);
+                      setShowDetails(true);
+                    }}
+                    className="w-full py-2 px-4 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors"
+                  >
+                    Voir les détails
+                  </button>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>
