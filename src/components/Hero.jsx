@@ -44,6 +44,9 @@ export default function Hero() {
     >
       {/* Arrière-plan : carrousel d'images satellites de la ville de Tanaff */}
       <div className="absolute inset-0 z-0">
+        {/* Préchargement de la première image seulement */}
+        <link rel="preload" as="image" href={asset(satelliteSlides[0].src)} />
+        
         {satelliteSlides.map((slide, index) => (
           <img
             key={slide.src}
@@ -51,10 +54,11 @@ export default function Hero() {
             alt={slide.titre}
             loading={index === 0 ? "eager" : "lazy"}
             decoding={index === 0 ? "sync" : "async"}
-            fetchPriority={index === 0 ? "high" : undefined}
+            fetchPriority={index === 0 ? "high" : "low"}
             className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
               index === currentSlide ? "opacity-100" : "opacity-0"
             }`}
+            style={index !== 0 ? { willChange: 'auto' } : {}}
           />
         ))}
         <div

@@ -6,6 +6,12 @@ export default defineConfig({
   base: '/mairie/',
   plugins: [react()],
   build: {
+    // Optimisations pour performance maximale
+    minify: false, // On garde rolldown par défaut
+    // Compression des assets
+    assetsInlineLimit: 4096, // Inline assets < 4kb
+    cssCodeSplit: true,
+    sourcemap: false, // Pas de sourcemaps en production
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -23,6 +29,10 @@ export default defineConfig({
             return 'supabase';
           }
         },
+        // Noms de fichiers avec hash pour cache navigateur long terme
+        chunkFileNames: 'assets/[name]-[hash].js',
+        entryFileNames: 'assets/[name]-[hash].js',
+        assetFileNames: 'assets/[name]-[hash].[ext]',
       },
     },
   },
