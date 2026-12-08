@@ -28,7 +28,7 @@ function NewsList() {
       <section className="relative h-56 md:h-64 flex items-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img
-            src={asset("/images/tanaff-market.jpg")}
+            src={asset("/images/image actual.jpeg")}
             alt="Actualités de Tanaff"
             className="w-full h-full object-cover"
           />

@@ -96,9 +96,9 @@ export default function Hero() {
             <Link
               to="/services"
               className="btn-primary focus:outline-none focus:ring-2 focus:ring-senegal-yellow focus:ring-offset-2"
-              aria-label="Accéder aux services administratifs de la mairie"
+              aria-label="Découvrir les offres de services administratifs de la mairie"
             >
-              Accéder aux services
+              Offres de services
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
             <Link

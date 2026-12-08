@@ -12,8 +12,8 @@ export default function LaCommune() {
       <header className="relative h-64 md:h-72 flex items-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <LazyImage
-            src="/images/tanaff-landscape.jpg"
-            alt="Paysage de la Moyenne-Casamance"
+            src="/images/image sat 3.jpeg"
+            alt="Vue satellite de Tanaff, Moyenne-Casamance"
             className="w-full h-full object-cover"
             containerClassName="h-full"
             priority

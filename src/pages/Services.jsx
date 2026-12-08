@@ -14,7 +14,7 @@ export default function Services() {
       <section className="relative h-64 md:h-72 flex items-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img
-            src={asset("/images/tanaff-hero.jpg")}
+            src={asset("/images/image principale.jpg")}
             alt="Services administratifs de la mairie de Tanaff"
             className="w-full h-full object-cover"
           />
