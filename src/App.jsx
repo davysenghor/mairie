@@ -7,6 +7,8 @@ import { AuthProvider } from "./contexts/AuthContext";
 import Accueil from "./pages/Accueil";
 
 const LaCommune = lazy(() => import("./pages/LaCommune"));
+const Realisations = lazy(() => import("./pages/Realisations"));
+const Galerie = lazy(() => import("./pages/Galerie"));
 const Services = lazy(() => import("./pages/Services"));
 const Actualites = lazy(() => import("./pages/Actualites"));
 const Agenda = lazy(() => import("./pages/Agenda"));
@@ -49,6 +51,8 @@ export default function App() {
           {/* Routes publiques avec layout (Navbar + Footer) */}
           <Route path="/" element={<Layout><Accueil /></Layout>} />
           <Route path="/commune" element={<Layout><LaCommune /></Layout>} />
+          <Route path="/commune/realisations" element={<Layout><Realisations /></Layout>} />
+          <Route path="/commune/galerie" element={<Layout><Galerie /></Layout>} />
           <Route path="/services" element={<Layout><Services /></Layout>} />
           <Route path="/actualites" element={<Layout><Actualites /></Layout>} />
           <Route path="/actualites/:id" element={<Layout><Actualites /></Layout>} />

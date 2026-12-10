@@ -425,3 +425,117 @@ export async function toggleDocumentVisible(id, currentVisible) {
   if (error) throw new Error(error.message);
   return fetchAdminDocuments();
 }
+
+
+// ==========================================
+// RÉALISATIONS
+// ==========================================
+
+export async function fetchPublicRealisations() {
+  // Fallback data statique
+  return [
+    {
+      id: 1,
+      titre: "Bitumage de la Route Principale",
+      description: "Réhabilitation et bitumage de 5 km de route reliant Tanaff au centre urbain, facilitant le transport des personnes et des marchandises.",
+      categorie: "infrastructure",
+      date: "Décembre 2023",
+      lieu: "Axe Tanaff-Centre",
+      beneficiaires: "Toute la population",
+      statut: "termine",
+      budget: 150000000,
+      image: "/images/tanaff-sat-1.jpg"
+    },
+    {
+      id: 2,
+      titre: "Construction du Poste de Santé",
+      description: "Mise en place d'un poste de santé moderne équipé avec personnel qualifié pour améliorer l'accès aux soins de santé primaires.",
+      categorie: "sante",
+      date: "Juin 2023",
+      lieu: "Quartier Centre",
+      beneficiaires: "15 000 habitants",
+      statut: "termine",
+      budget: 75000000,
+      image: "/images/tanaff-sat-2.jpg"
+    },
+    {
+      id: 3,
+      titre: "Rénovation de l'École Primaire",
+      description: "Réhabilitation complète de l'école primaire avec construction de nouvelles salles de classe, équipement en mobilier et fournitures scolaires.",
+      categorie: "education",
+      date: "Septembre 2023",
+      lieu: "Tanaff Centre",
+      beneficiaires: "800 élèves",
+      statut: "termine",
+      budget: 45000000,
+      image: "/images/tanaff-sat-3.jpg"
+    },
+    {
+      id: 4,
+      titre: "Forage et Installation de Pompes",
+      description: "Installation de 3 nouveaux forages équipés de pompes solaires pour améliorer l'accès à l'eau potable dans les quartiers périphériques.",
+      categorie: "eau",
+      date: "Mars 2024",
+      lieu: "Quartiers Ouest et Sud",
+      beneficiaires: "5 000 habitants",
+      statut: "en_cours",
+      budget: 30000000,
+      image: "/images/tanaff-landscape.jpg"
+    },
+    {
+      id: 5,
+      titre: "Marché Municipal Moderne",
+      description: "Construction d'un marché couvert moderne avec 150 étals, installations sanitaires et système de drainage pour dynamiser le commerce local.",
+      categorie: "economie",
+      date: "Prévu 2024",
+      lieu: "Centre-ville",
+      beneficiaires: "Commerçants et population",
+      statut: "planifie",
+      budget: 120000000,
+      image: "/images/tanaff-market.jpg"
+    }
+  ];
+}
+
+// ==========================================
+// GALERIE PHOTOS
+// ==========================================
+
+export async function fetchPublicGalerie() {
+  // Fallback data statique
+  return [
+    {
+      id: 1,
+      titre: "Cérémonies Officielles",
+      description: "Moments forts des cérémonies et événements officiels de la commune",
+      date: "2023-2024",
+      photos: [
+        { url: "/images/tanaff-mayor.jpg", legende: "Le Maire lors d'une cérémonie officielle" },
+        { url: "/images/senegal-map-tanaff.jpg", legende: "Localisation de Tanaff" },
+        { url: "/images/logo-tanaff.jpg", legende: "Logo de la commune" },
+      ]
+    },
+    {
+      id: 2,
+      titre: "Vues Aériennes",
+      description: "Vue satellite et aérienne de la commune de Tanaff",
+      date: "2024",
+      photos: [
+        { url: "/images/tanaff-sat-1.jpg", legende: "Vue aérienne - Zone Nord" },
+        { url: "/images/tanaff-sat-2.jpg", legende: "Vue aérienne - Centre-ville" },
+        { url: "/images/tanaff-sat-3.jpg", legende: "Vue aérienne - Zone Sud" },
+      ]
+    },
+    {
+      id: 3,
+      titre: "Patrimoine et Paysages",
+      description: "Découvrez les beautés naturelles et le patrimoine de Tanaff",
+      date: "2023-2024",
+      photos: [
+        { url: "/images/tanaff-landscape.jpg", legende: "Paysage de Tanaff" },
+        { url: "/images/tanaff-market.jpg", legende: "Le marché traditionnel" },
+        { url: "/images/culture.jpg", legende: "Événement culturel" },
+      ]
+    }
+  ];
+}

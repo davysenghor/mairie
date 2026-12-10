@@ -7,7 +7,15 @@ import { asset } from "../utils/asset";
 
 const navItems = [
   { path: "/", label: "Accueil" },
-  { path: "/commune", label: "La Commune" },
+  { 
+    path: "/commune", 
+    label: "La Commune",
+    submenu: [
+      { path: "/commune", label: "Présentation" },
+      { path: "/commune/realisations", label: "Réalisations" },
+      { path: "/commune/galerie", label: "Galerie Photos" },
+    ]
+  },
   { path: "/services", label: "Services" },
   { path: "/actualites", label: "Actualités" },
   { path: "/agenda", label: "Agenda des événements" },
@@ -18,6 +26,7 @@ const navItems = [
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [openSubmenu, setOpenSubmenu] = useState(null);
   const location = useLocation();
 
   useEffect(() => {
@@ -28,6 +37,7 @@ export default function Navbar() {
 
   useEffect(() => {
     setIsOpen(false);
+    setOpenSubmenu(null);
   }, [location.pathname]);
 
   return (
@@ -76,19 +86,61 @@ export default function Navbar() {
             {/* Liens de navigation — desktop */}
             <div className="hidden lg:flex items-center gap-0.5 flex-1 justify-center">
               {navItems.map((item) => (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  className={({ isActive }) =>
-                    `px-2.5 py-2 rounded-lg font-medium text-xs xl:text-sm transition-all duration-200 whitespace-nowrap ${
-                      isActive
-                        ? "text-senegal-green bg-senegal-green/10"
-                        : "text-neutral-600 hover:text-senegal-green hover:bg-neutral-100"
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
+                item.submenu ? (
+                  /* Item avec sous-menu */
+                  <div key={item.path} className="relative group">
+                    <NavLink
+                      to={item.path}
+                      className={({ isActive }) =>
+                        `px-2.5 py-2 rounded-lg font-medium text-xs xl:text-sm transition-all duration-200 whitespace-nowrap flex items-center gap-1 ${
+                          isActive || location.pathname.startsWith(item.path)
+                            ? "text-senegal-green bg-senegal-green/10"
+                            : "text-neutral-600 hover:text-senegal-green hover:bg-neutral-100"
+                        }`
+                      }
+                    >
+                      {item.label}
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </NavLink>
+                    {/* Sous-menu déroulant */}
+                    <div className="absolute left-0 top-full mt-1 w-56 bg-white rounded-lg shadow-xl border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                      <div className="py-2">
+                        {item.submenu.map((subitem) => (
+                          <NavLink
+                            key={subitem.path}
+                            to={subitem.path}
+                            className={({ isActive }) =>
+                              `block px-4 py-2.5 text-sm transition-colors ${
+                                isActive
+                                  ? "text-senegal-green bg-senegal-green/10 font-medium"
+                                  : "text-neutral-700 hover:text-senegal-green hover:bg-neutral-50"
+                              }`
+                            }
+                          >
+                            {subitem.label}
+                          </NavLink>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  /* Item normal sans sous-menu */
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    className={({ isActive }) =>
+                      `px-2.5 py-2 rounded-lg font-medium text-xs xl:text-sm transition-all duration-200 whitespace-nowrap ${
+                        isActive
+                          ? "text-senegal-green bg-senegal-green/10"
+                          : "text-neutral-600 hover:text-senegal-green hover:bg-neutral-100"
+                      }`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                )
               ))}
             </div>
 
@@ -220,19 +272,60 @@ export default function Navbar() {
           <div className="lg:hidden bg-white border-t border-neutral-200 animate-fade-in">
             <div className="container-mairie py-4 space-y-1">
               {navItems.map((item) => (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  className={({ isActive }) =>
-                    `block px-4 py-3 rounded-lg font-medium transition-colors ${
-                      isActive
-                        ? "text-senegal-green bg-senegal-green/10"
-                        : "text-neutral-700 hover:bg-neutral-100"
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
+                item.submenu ? (
+                  /* Item avec sous-menu mobile */
+                  <div key={item.path}>
+                    <button
+                      onClick={() => setOpenSubmenu(openSubmenu === item.path ? null : item.path)}
+                      className="w-full flex items-center justify-between px-4 py-3 rounded-lg font-medium text-neutral-700 hover:bg-neutral-100 transition-colors"
+                    >
+                      <span>{item.label}</span>
+                      <svg 
+                        className={`w-4 h-4 transition-transform ${openSubmenu === item.path ? 'rotate-180' : ''}`} 
+                        fill="none" 
+                        stroke="currentColor" 
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+                    {/* Sous-menu déroulant mobile */}
+                    {openSubmenu === item.path && (
+                      <div className="pl-4 space-y-1 animate-fade-in">
+                        {item.submenu.map((subitem) => (
+                          <NavLink
+                            key={subitem.path}
+                            to={subitem.path}
+                            className={({ isActive }) =>
+                              `block px-4 py-2.5 rounded-lg text-sm transition-colors ${
+                                isActive
+                                  ? "text-senegal-green bg-senegal-green/10 font-medium"
+                                  : "text-neutral-600 hover:bg-neutral-100"
+                              }`
+                            }
+                          >
+                            {subitem.label}
+                          </NavLink>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  /* Item normal sans sous-menu */
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    className={({ isActive }) =>
+                      `block px-4 py-3 rounded-lg font-medium transition-colors ${
+                        isActive
+                          ? "text-senegal-green bg-senegal-green/10"
+                          : "text-neutral-700 hover:bg-neutral-100"
+                      }`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                )
               ))}
 
               <div className="pt-4 border-t border-neutral-200 space-y-2 text-sm text-neutral-500">
