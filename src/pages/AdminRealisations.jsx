@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Save, X, Calendar, MapPin, Users, DollarSign, Upload, Image as ImageIcon } from 'lucide-react';
 import AdminNavbar from '../components/AdminNavbar';
-import { fetchPublicRealisations } from '../services/supabaseContent';
+import { fetchAdminRealisations, saveRealisation, deleteRealisation } from '../services/supabaseContent';
 
 export default function AdminRealisations() {
   const [realisations, setRealisations] = useState([]);
@@ -41,10 +41,11 @@ export default function AdminRealisations() {
 
   const chargerRealisations = async () => {
     try {
-      const data = await fetchPublicRealisations();
+      const data = await fetchAdminRealisations();
       setRealisations(data);
     } catch (err) {
       console.error('Erreur chargement réalisations:', err);
+      alert('Erreur de chargement: ' + err.message);
     }
   };
 
@@ -76,24 +77,15 @@ export default function AdminRealisations() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // TODO: Intégration Supabase
-    if (editingId) {
-      // Update
-      setRealisations(realisations.map(r => 
-        r.id === editingId ? { ...formData, id: editingId } : r
-      ));
-      alert('Réalisation modifiée avec succès !');
-    } else {
-      // Create
-      const newRealisation = {
-        ...formData,
-        id: Date.now().toString()
-      };
-      setRealisations([newRealisation, ...realisations]);
-      alert('Réalisation ajoutée avec succès !');
+    try {
+      await saveRealisation(formData, editingId);
+      alert(editingId ? 'Réalisation modifiée avec succès !' : 'Réalisation ajoutée avec succès !');
+      await chargerRealisations();
+      resetForm();
+    } catch (error) {
+      console.error('Erreur sauvegarde:', error);
+      alert('Erreur: ' + error.message);
     }
-
-    resetForm();
   };
 
   const handleEdit = (realisation) => {
@@ -103,10 +95,16 @@ export default function AdminRealisations() {
     setImagePreview(realisation.image || null);
   };
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     if (window.confirm('Confirmer la suppression de cette réalisation ?')) {
-      setRealisations(realisations.filter(r => r.id !== id));
-      alert('Réalisation supprimée avec succès !');
+      try {
+        await deleteRealisation(id);
+        await chargerRealisations();
+        alert('Réalisation supprimée avec succès !');
+      } catch (error) {
+        console.error('Erreur suppression:', error);
+        alert('Erreur: ' + error.message);
+      }
     }
   };
 

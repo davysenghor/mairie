@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Save, X, Image as ImageIcon, FolderPlus, Upload } from 'lucide-react';
 import AdminNavbar from '../components/AdminNavbar';
-import { fetchPublicGalerie } from '../services/supabaseContent';
+import { fetchAdminGalerie, saveAlbum, deleteAlbum, addPhotoToAlbum, deletePhoto } from '../services/supabaseContent';
 
 export default function AdminGalerie() {
   const [albums, setAlbums] = useState([]);
@@ -28,10 +28,11 @@ export default function AdminGalerie() {
 
   const chargerGalerie = async () => {
     try {
-      const data = await fetchPublicGalerie();
+      const data = await fetchAdminGalerie();
       setAlbums(data);
     } catch (err) {
       console.error('Erreur chargement galerie:', err);
+      alert('Erreur de chargement: ' + err.message);
     }
   };
 
@@ -58,27 +59,18 @@ export default function AdminGalerie() {
   };
 
   // ===== GESTION DES ALBUMS =====
-  const handleSubmitAlbum = (e) => {
+  const handleSubmitAlbum = async (e) => {
     e.preventDefault();
 
-    if (editingAlbumId) {
-      // Modifier album
-      setAlbums(albums.map(album =>
-        album.id === editingAlbumId ? { ...album, ...albumForm } : album
-      ));
-      alert('Album modifié avec succès !');
-    } else {
-      // Créer album
-      const newAlbum = {
-        ...albumForm,
-        id: Date.now().toString(),
-        photos: []
-      };
-      setAlbums([...albums, newAlbum]);
-      alert('Album créé avec succès !');
+    try {
+      await saveAlbum(albumForm, editingAlbumId);
+      alert(editingAlbumId ? 'Album modifié avec succès !' : 'Album créé avec succès !');
+      await chargerGalerie();
+      resetAlbumForm();
+    } catch (error) {
+      console.error('Erreur sauvegarde album:', error);
+      alert('Erreur: ' + error.message);
     }
-
-    resetAlbumForm();
   };
 
   const handleEditAlbum = (album) => {
@@ -91,10 +83,16 @@ export default function AdminGalerie() {
     setIsEditingAlbum(true);
   };
 
-  const handleDeleteAlbum = (id) => {
+  const handleDeleteAlbum = async (id) => {
     if (window.confirm('Supprimer cet album et toutes ses photos ?')) {
-      setAlbums(albums.filter(a => a.id !== id));
-      alert('Album supprimé avec succès !');
+      try {
+        await deleteAlbum(id);
+        await chargerGalerie();
+        alert('Album supprimé avec succès !');
+      } catch (error) {
+        console.error('Erreur suppression album:', error);
+        alert('Erreur: ' + error.message);
+      }
     }
   };
 
@@ -105,34 +103,32 @@ export default function AdminGalerie() {
   };
 
   // ===== GESTION DES PHOTOS =====
-  const handleSubmitPhoto = (e) => {
+  const handleSubmitPhoto = async (e) => {
     e.preventDefault();
 
     if (!currentAlbumId) return;
 
-    const newPhoto = {
-      ...photoForm,
-      id: Date.now().toString()
-    };
-
-    setAlbums(albums.map(album =>
-      album.id === currentAlbumId
-        ? { ...album, photos: [...(album.photos || []), newPhoto] }
-        : album
-    ));
-
-    alert('Photo ajoutée avec succès !');
-    resetPhotoForm();
+    try {
+      await addPhotoToAlbum(currentAlbumId, photoForm);
+      alert('Photo ajoutée avec succès !');
+      await chargerGalerie();
+      resetPhotoForm();
+    } catch (error) {
+      console.error('Erreur ajout photo:', error);
+      alert('Erreur: ' + error.message);
+    }
   };
 
-  const handleDeletePhoto = (albumId, photoId) => {
+  const handleDeletePhoto = async (albumId, photoId) => {
     if (window.confirm('Supprimer cette photo ?')) {
-      setAlbums(albums.map(album =>
-        album.id === albumId
-          ? { ...album, photos: album.photos.filter(p => p.id !== photoId) }
-          : album
-      ));
-      alert('Photo supprimée avec succès !');
+      try {
+        await deletePhoto(photoId);
+        await chargerGalerie();
+        alert('Photo supprimée avec succès !');
+      } catch (error) {
+        console.error('Erreur suppression photo:', error);
+        alert('Erreur: ' + error.message);
+      }
     }
   };
 
