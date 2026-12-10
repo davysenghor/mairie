@@ -1,7 +1,5 @@
 import { useState, useEffect } from 'react';
 import { X, ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
 import LazyImage from '../components/LazyImage';
 import { fetchPublicGalerie } from '../services/supabaseContent';
 
@@ -55,8 +53,7 @@ export default function Galerie() {
   }, [lightboxOpen]);
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
+    <>
 
       {/* Hero Section */}
       <section className="relative bg-gradient-to-br from-senegal-yellow to-yellow-600 text-gray-900 py-16 md:py-24">
@@ -194,9 +191,7 @@ export default function Galerie() {
           </div>
         </div>
       )}
-
-      <Footer />
-    </div>
+    </>
   );
 }
 

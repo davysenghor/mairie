@@ -1,7 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Calendar, MapPin, Users, ChevronRight } from 'lucide-react';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
 import LazyImage from '../components/LazyImage';
 import { fetchPublicRealisations } from '../services/supabaseContent';
 
@@ -37,8 +35,7 @@ export default function Realisations() {
     : realisations.filter(r => r.categorie === categorieActive);
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
+    <>
 
       {/* Hero Section */}
       <section className="relative bg-gradient-to-br from-senegal-green to-green-700 text-white py-16 md:py-24">
@@ -102,9 +99,7 @@ export default function Realisations() {
           )}
         </div>
       </section>
-
-      <Footer />
-    </div>
+    </>
   );
 }
 
