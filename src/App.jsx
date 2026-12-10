@@ -23,6 +23,8 @@ const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminDocuments = lazy(() => import("./pages/AdminDocuments"));
 const AdminActualites = lazy(() => import("./pages/AdminActualites"));
 const AdminAgenda = lazy(() => import("./pages/AdminAgenda"));
+const AdminRealisations = lazy(() => import("./pages/AdminRealisations"));
+const AdminGalerie = lazy(() => import("./pages/AdminGalerie"));
 
 function PageLoader() {
   return (
@@ -47,6 +49,8 @@ export default function App() {
           <Route path="/admin/documents" element={<ProtectedRoute><AdminDocuments /></ProtectedRoute>} />
           <Route path="/admin/actualites" element={<ProtectedRoute><AdminActualites /></ProtectedRoute>} />
           <Route path="/admin/agenda" element={<ProtectedRoute><AdminAgenda /></ProtectedRoute>} />
+          <Route path="/admin/realisations" element={<ProtectedRoute><AdminRealisations /></ProtectedRoute>} />
+          <Route path="/admin/galerie" element={<ProtectedRoute><AdminGalerie /></ProtectedRoute>} />
           
           {/* Routes publiques avec layout (Navbar + Footer) */}
           <Route path="/" element={<Layout><Accueil /></Layout>} />

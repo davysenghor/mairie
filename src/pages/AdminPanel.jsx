@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { FileText, Newspaper, Calendar, FolderOpen } from 'lucide-react';
+import { FileText, Newspaper, Calendar, FolderOpen, Award, Image } from 'lucide-react';
 import AdminNavbar from '../components/AdminNavbar';
 import {
   fetchAdminActualites,
   fetchAdminAgenda,
   fetchAdminDocuments,
 } from '../services/supabaseContent';
+import { fetchPublicRealisations, fetchPublicGalerie } from '../services/supabaseContent';
 
 export default function AdminPanel() {
   const { agent } = useAuth();
@@ -18,6 +19,8 @@ export default function AdminPanel() {
   const [actualites, setActualites] = useState([]);
   const [agenda, setAgenda] = useState([]);
   const [documents, setDocuments] = useState([]);
+  const [realisations, setRealisations] = useState([]);
+  const [galerie, setGalerie] = useState([]);
 
   useEffect(() => {
     chargerDonnees();
@@ -27,15 +30,19 @@ export default function AdminPanel() {
     const demandesStockees = JSON.parse(localStorage.getItem('demandes') || '[]');
     setDemandes(demandesStockees);
 
-    const [actuRes, agendaRes, docsRes] = await Promise.allSettled([
+    const [actuRes, agendaRes, docsRes, realisRes, galerieRes] = await Promise.allSettled([
       fetchAdminActualites(),
       fetchAdminAgenda(),
       fetchAdminDocuments(),
+      fetchPublicRealisations(),
+      fetchPublicGalerie(),
     ]);
 
     if (actuRes.status === 'fulfilled') setActualites(actuRes.value);
     if (agendaRes.status === 'fulfilled') setAgenda(agendaRes.value);
     if (docsRes.status === 'fulfilled') setDocuments(docsRes.value);
+    if (realisRes.status === 'fulfilled') setRealisations(realisRes.value);
+    if (galerieRes.status === 'fulfilled') setGalerie(galerieRes.value);
   };
 
   const tabs = [
@@ -43,6 +50,8 @@ export default function AdminPanel() {
     { id: 'actualites', label: 'Actualités', icon: Newspaper, count: actualites.length },
     { id: 'agenda', label: 'Agenda', icon: Calendar, count: agenda.length },
     { id: 'documents', label: 'Documents', icon: FolderOpen, count: documents.length },
+    { id: 'realisations', label: 'Réalisations', icon: Award, count: realisations.length },
+    { id: 'galerie', label: 'Galerie', icon: Image, count: galerie.reduce((acc, album) => acc + (album.photos?.length || 0), 0) },
   ];
 
   return (
@@ -88,6 +97,8 @@ export default function AdminPanel() {
         {activeTab === 'actualites' && <ActualitesSection actualites={actualites} onReload={chargerDonnees} />}
         {activeTab === 'agenda' && <AgendaSection agenda={agenda} onReload={chargerDonnees} />}
         {activeTab === 'documents' && <DocumentsSection documents={documents} onReload={chargerDonnees} />}
+        {activeTab === 'realisations' && <RealisationsSection realisations={realisations} onReload={chargerDonnees} />}
+        {activeTab === 'galerie' && <GalerieSection galerie={galerie} onReload={chargerDonnees} />}
       </div>
     </div>
   );
@@ -214,6 +225,89 @@ function DocumentsSection({ documents, onReload }) {
         <p className="text-sm text-gray-500">
           Total de documents : <span className="font-bold">{documents.length}</span>
         </p>
+      </div>
+    </div>
+  );
+}
+
+
+// Section Réalisations
+function RealisationsSection({ realisations, onReload }) {
+  return (
+    <div>
+      <div className="mb-6 flex items-center justify-between">
+        <h2 className="text-2xl font-bold text-gray-900">Gestion des Réalisations</h2>
+        <Link
+          to="/admin/realisations"
+          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+        >
+          Gérer les réalisations
+        </Link>
+      </div>
+      <div className="bg-white rounded-lg shadow p-6">
+        <p className="text-gray-600 mb-4">
+          Utilisez la page{' '}
+          <Link to="/admin/realisations" className="text-green-600 hover:underline font-medium">
+            Gestion des réalisations
+          </Link>{' '}
+          pour ajouter, modifier ou supprimer des projets réalisés par la commune.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+          <div className="bg-blue-50 p-4 rounded-lg">
+            <p className="text-sm text-gray-600">Total</p>
+            <p className="text-2xl font-bold text-blue-600">{realisations.length}</p>
+          </div>
+          <div className="bg-green-50 p-4 rounded-lg">
+            <p className="text-sm text-gray-600">Terminés</p>
+            <p className="text-2xl font-bold text-green-600">
+              {realisations.filter(r => r.statut === 'termine').length}
+            </p>
+          </div>
+          <div className="bg-orange-50 p-4 rounded-lg">
+            <p className="text-sm text-gray-600">En cours</p>
+            <p className="text-2xl font-bold text-orange-600">
+              {realisations.filter(r => r.statut === 'en_cours').length}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Section Galerie
+function GalerieSection({ galerie, onReload }) {
+  const totalPhotos = galerie.reduce((acc, album) => acc + (album.photos?.length || 0), 0);
+  
+  return (
+    <div>
+      <div className="mb-6 flex items-center justify-between">
+        <h2 className="text-2xl font-bold text-gray-900">Gestion de la Galerie</h2>
+        <Link
+          to="/admin/galerie"
+          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+        >
+          Gérer la galerie
+        </Link>
+      </div>
+      <div className="bg-white rounded-lg shadow p-6">
+        <p className="text-gray-600 mb-4">
+          Utilisez la page{' '}
+          <Link to="/admin/galerie" className="text-green-600 hover:underline font-medium">
+            Gestion de la galerie
+          </Link>{' '}
+          pour organiser vos photos par albums thématiques.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <div className="bg-purple-50 p-4 rounded-lg">
+            <p className="text-sm text-gray-600">Albums</p>
+            <p className="text-2xl font-bold text-purple-600">{galerie.length}</p>
+          </div>
+          <div className="bg-pink-50 p-4 rounded-lg">
+            <p className="text-sm text-gray-600">Photos</p>
+            <p className="text-2xl font-bold text-pink-600">{totalPhotos}</p>
+          </div>
+        </div>
       </div>
     </div>
   );
