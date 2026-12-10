@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, Save, X, Image as ImageIcon, FolderPlus } from 'lucide-react';
+import { Plus, Edit2, Trash2, Save, X, Image as ImageIcon, FolderPlus, Upload } from 'lucide-react';
 import AdminNavbar from '../components/AdminNavbar';
 import { fetchPublicGalerie } from '../services/supabaseContent';
 
@@ -9,6 +9,7 @@ export default function AdminGalerie() {
   const [editingAlbumId, setEditingAlbumId] = useState(null);
   const [isEditingPhoto, setIsEditingPhoto] = useState(false);
   const [currentAlbumId, setCurrentAlbumId] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
   
   const [albumForm, setAlbumForm] = useState({
     titre: '',
@@ -31,6 +32,28 @@ export default function AdminGalerie() {
       setAlbums(data);
     } catch (err) {
       console.error('Erreur chargement galerie:', err);
+    }
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (!file.type.startsWith('image/')) {
+        alert('Veuillez sélectionner un fichier image');
+        return;
+      }
+      
+      if (file.size > 5 * 1024 * 1024) {
+        alert('L\'image ne doit pas dépasser 5MB');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result);
+        setPhotoForm({...photoForm, url: reader.result});
+      };
+      reader.readAsDataURL(file);
     }
   };
 
@@ -117,6 +140,7 @@ export default function AdminGalerie() {
     setPhotoForm({ url: '', legende: '' });
     setIsEditingPhoto(false);
     setCurrentAlbumId(null);
+    setImagePreview(null);
   };
 
   return (
@@ -233,16 +257,24 @@ export default function AdminGalerie() {
             <form onSubmit={handleSubmitPhoto} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  URL de l'image *
+                  Image de la photo *
                 </label>
-                <input
-                  type="url"
-                  required
-                  value={photoForm.url}
-                  onChange={(e) => setPhotoForm({...photoForm, url: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-senegal-green"
-                  placeholder="https://..."
-                />
+                <label className="flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-senegal-green hover:bg-gray-50 transition-colors">
+                  <Upload size={20} className="text-gray-400" />
+                  <span className="text-sm text-gray-600">
+                    {imagePreview ? 'Changer l\'image' : 'Choisir une image'}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    required={!imagePreview}
+                    onChange={handleImageChange}
+                    className="hidden"
+                  />
+                </label>
+                <p className="text-xs text-gray-500 mt-1">
+                  Format accepté : JPG, PNG, GIF (max 5MB)
+                </p>
               </div>
 
               <div>
@@ -258,15 +290,24 @@ export default function AdminGalerie() {
                 />
               </div>
 
-              {photoForm.url && (
-                <div>
+              {imagePreview && (
+                <div className="relative">
                   <label className="block text-sm font-medium text-gray-700 mb-2">Aperçu</label>
                   <img
-                    src={photoForm.url}
+                    src={imagePreview}
                     alt="Aperçu"
                     className="w-full max-w-md h-48 object-cover rounded-lg"
-                    onError={(e) => { e.target.style.display = 'none'; }}
                   />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setImagePreview(null);
+                      setPhotoForm({...photoForm, url: ''});
+                    }}
+                    className="absolute top-8 right-2 p-1 bg-red-600 text-white rounded-full hover:bg-red-700"
+                  >
+                    <X size={16} />
+                  </button>
                 </div>
               )}
 

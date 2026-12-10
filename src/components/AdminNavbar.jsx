@@ -1,4 +1,4 @@
-import { LogOut, User, FileText, Users, Newspaper, Calendar, FolderOpen, Menu, X } from "lucide-react";
+import { LogOut, User, FileText, Users, Newspaper, Calendar, FolderOpen, Menu, X, Award, Image } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { commune } from "../data/commune";
@@ -15,6 +15,8 @@ export default function AdminNavbar() {
     { to: "/admin/actualites", icon: Newspaper, label: "Actualités" },
     { to: "/admin/agenda", icon: Calendar, label: "Agenda" },
     { to: "/admin/documents", icon: FolderOpen, label: "Documents" },
+    { to: "/admin/realisations", icon: Award, label: "Réalisations" },
+    { to: "/admin/galerie", icon: Image, label: "Galerie" },
   ];
 
   return (

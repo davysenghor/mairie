@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, Save, X, Calendar, MapPin, Users, DollarSign } from 'lucide-react';
+import { Plus, Edit2, Trash2, Save, X, Calendar, MapPin, Users, DollarSign, Upload, Image as ImageIcon } from 'lucide-react';
 import AdminNavbar from '../components/AdminNavbar';
 import { fetchPublicRealisations } from '../services/supabaseContent';
 
@@ -7,6 +7,7 @@ export default function AdminRealisations() {
   const [realisations, setRealisations] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
   const [formData, setFormData] = useState({
     titre: '',
     description: '',
@@ -47,6 +48,31 @@ export default function AdminRealisations() {
     }
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // Vérifier le type de fichier
+      if (!file.type.startsWith('image/')) {
+        alert('Veuillez sélectionner un fichier image');
+        return;
+      }
+      
+      // Vérifier la taille (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        alert('L\'image ne doit pas dépasser 5MB');
+        return;
+      }
+
+      // Créer un aperçu
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result);
+        setFormData({...formData, image: reader.result});
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     
@@ -74,6 +100,7 @@ export default function AdminRealisations() {
     setFormData(realisation);
     setEditingId(realisation.id);
     setIsEditing(true);
+    setImagePreview(realisation.image || null);
   };
 
   const handleDelete = (id) => {
@@ -97,6 +124,7 @@ export default function AdminRealisations() {
     });
     setIsEditing(false);
     setEditingId(null);
+    setImagePreview(null);
   };
 
   return (
@@ -234,17 +262,46 @@ export default function AdminRealisations() {
                   </select>
                 </div>
 
-                <div>
+                <div className="col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    URL de l'image
+                    Image du projet
                   </label>
-                  <input
-                    type="url"
-                    placeholder="https://..."
-                    value={formData.image}
-                    onChange={(e) => setFormData({...formData, image: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-senegal-green focus:border-transparent"
-                  />
+                  <div className="flex items-center gap-4">
+                    <label className="flex-1 flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-senegal-green hover:bg-gray-50 transition-colors">
+                      <Upload size={20} className="text-gray-400" />
+                      <span className="text-sm text-gray-600">
+                        {imagePreview ? 'Changer l\'image' : 'Choisir une image'}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageChange}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                  {imagePreview && (
+                    <div className="mt-3 relative">
+                      <img
+                        src={imagePreview}
+                        alt="Aperçu"
+                        className="w-full h-48 object-cover rounded-lg"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setImagePreview(null);
+                          setFormData({...formData, image: ''});
+                        }}
+                        className="absolute top-2 right-2 p-1 bg-red-600 text-white rounded-full hover:bg-red-700"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  )}
+                  <p className="text-xs text-gray-500 mt-2">
+                    Format accepté : JPG, PNG, GIF (max 5MB)
+                  </p>
                 </div>
               </div>
 
@@ -330,13 +387,34 @@ export default function AdminRealisations() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">URL de l'image</label>
-                  <input
-                    type="url"
-                    value={formData.image}
-                    onChange={(e) => setFormData({...formData, image: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                  />
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Image du projet</label>
+                  <label className="flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-senegal-green hover:bg-gray-50">
+                    <Upload size={18} className="text-gray-400" />
+                    <span className="text-sm text-gray-600">
+                      {imagePreview ? 'Changer' : 'Choisir une image'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageChange}
+                      className="hidden"
+                    />
+                  </label>
+                  {imagePreview && (
+                    <div className="mt-2 relative">
+                      <img src={imagePreview} alt="Aperçu" className="w-full h-32 object-cover rounded-lg" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setImagePreview(null);
+                          setFormData({...formData, image: ''});
+                        }}
+                        className="absolute top-1 right-1 p-1 bg-red-600 text-white rounded-full"
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
 
