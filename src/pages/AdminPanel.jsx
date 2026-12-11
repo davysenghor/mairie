@@ -5,7 +5,7 @@ import {
   FileText, Newspaper, Calendar, FolderOpen, Award, Image, 
   TrendingUp, TrendingDown, Users, DollarSign, 
   Search, Bell, Settings, LogOut, Menu, X,
-  Home, BarChart3, CheckSquare, AlertCircle
+  Home, BarChart3, CheckSquare, AlertCircle, CheckCircle
 } from 'lucide-react';
 import {
   fetchAdminActualites,
