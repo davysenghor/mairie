@@ -60,16 +60,16 @@ export default function AdminNavbar() {
           </div>
 
           {/* Desktop Header */}
-          <div className="hidden lg:flex items-center justify-between h-20">
+          <div className="hidden lg:flex items-center justify-between h-16">
             {/* Logo et titre */}
             <div className="flex items-center gap-3">
               <img
                 src={asset("/images/logo-tanaff.jpg")}
                 alt="Logo"
-                className="w-14 h-14 rounded-full"
+                className="w-12 h-12 rounded-full"
               />
               <div>
-                <h1 className="text-lg font-bold text-gray-900">
+                <h1 className="text-base font-bold text-gray-900">
                   {commune.nomComplet}
                 </h1>
                 <p className="text-xs text-gray-500">Espace Administration</p>
@@ -77,7 +77,7 @@ export default function AdminNavbar() {
             </div>
 
             {/* Navigation admin desktop */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
               {menuItems.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -86,14 +86,14 @@ export default function AdminNavbar() {
                     to={item.to}
                     end={item.end}
                     className={({ isActive }) =>
-                      `flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
+                      `flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors text-sm ${
                         isActive
                           ? "bg-senegal-green text-white"
                           : "text-gray-700 hover:bg-gray-100"
                       }`
                     }
                   >
-                    <Icon size={18} />
+                    <Icon size={16} />
                     <span>{item.label}</span>
                   </NavLink>
                 );
@@ -101,9 +101,9 @@ export default function AdminNavbar() {
             </div>
 
             {/* Infos agent + Déconnexion desktop */}
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-lg">
-                <User size={18} className="text-gray-600" />
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
+                <User size={16} className="text-gray-600" />
                 <div>
                   <p className="text-sm font-medium text-gray-900">
                     {agent?.nom_complet || 'Agent'}
@@ -116,9 +116,9 @@ export default function AdminNavbar() {
 
               <button
                 onClick={logout}
-                className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium text-sm"
+                className="flex items-center gap-1.5 px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm"
               >
-                <LogOut size={18} />
+                <LogOut size={16} />
                 <span>Déconnexion</span>
               </button>
             </div>
