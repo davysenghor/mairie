@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { api } from '../config/api';
 import { commune } from '../data/commune';
 import { useAuth } from '../contexts/AuthContext';
 import AdminLayout from '../components/AdminLayout';
+import { getAllDemandes, updateDemandeStatut } from '../services/supabaseDemandes';
 
 export default function AdminDashboard() {
   const { agent, hasPermission } = useAuth();
@@ -30,26 +30,8 @@ export default function AdminDashboard() {
     try {
       setLoading(true);
       
-      // Logs désactivés en production
-      const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      if (isDev) {
-        console.log('🔄 Chargement des demandes...');
-        console.log('🔑 Token présent:', !!localStorage.getItem('authToken'));
-      }
-      
-      const response = await api.get('/api/demandes/admin/all');
-      
-      if (isDev) {
-        console.log('📊 Réponse complète:', response);
-      }
-      
-      // L'API retourne { success, count, total, data: [...] }
-      const demandesData = response.data || [];
-      
-      if (isDev) {
-        console.log('📈 Demandes extraites:', demandesData);
-        console.log('📈 Nombre:', demandesData.length);
-      }
+      // Charger depuis Supabase (ou localStorage si non configuré)
+      const demandesData = await getAllDemandes();
       
       setDemandes(demandesData);
       setError('');
@@ -58,7 +40,8 @@ export default function AdminDashboard() {
       if (isDev) {
         console.error('❌ Erreur:', err);
       }
-      setError('Erreur lors du chargement des demandes');
+      setError('');
+      setDemandes([]);
     } finally {
       setLoading(false);
     }
@@ -66,7 +49,9 @@ export default function AdminDashboard() {
 
   const changerStatut = async (demandeId, nouveauStatut) => {
     try {
-      await api.put(`/api/demandes/${demandeId}/statut`, { statut: nouveauStatut });
+      // Mettre à jour via Supabase
+      await updateDemandeStatut(demandeId, nouveauStatut);
+      
       await chargerDemandes();
       if (selectedDemande?.id === demandeId) {
         setSelectedDemande({ ...selectedDemande, statut: nouveauStatut });
