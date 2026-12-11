@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Upload, FileText, Trash2, Download, Eye, EyeOff, Plus, X, AlertCircle, Save, File } from 'lucide-react';
-import AdminNavbar from '../components/AdminNavbar';
+import AdminLayout from '../components/AdminLayout';
 import {
   fetchAdminDocuments,
   saveDocument,

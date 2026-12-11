@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Save, X, Image as ImageIcon, FolderPlus, Upload } from 'lucide-react';
-import AdminNavbar from '../components/AdminNavbar';
+import AdminLayout from '../components/AdminLayout';
 import Toast from '../components/Toast';
 import { fetchAdminGalerie, saveAlbum, deleteAlbum, addPhotoToAlbum, deletePhoto } from '../services/supabaseContent';
 

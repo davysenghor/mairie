@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2, Eye, EyeOff, X, AlertCircle, Image as ImageIcon, Calendar, Save } from 'lucide-react';
-import AdminNavbar from '../components/AdminNavbar';
+import AdminLayout from '../components/AdminLayout';
 import {
   fetchAdminActualites,
   saveActualite,
@@ -171,36 +171,27 @@ export default function AdminActualites() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <AdminNavbar />
+    <AdminLayout title="Actualités" subtitle="Gestion des actualités et publications">
+      {/* En-tête */}
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+        <button
+          onClick={() => ouvrirModal()}
+          className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-senegal-green text-white rounded-lg hover:bg-green-700 transition-colors shadow-lg hover:shadow-xl whitespace-nowrap"
+        >
+          <Plus size={20} />
+          <span className="text-sm sm:text-base">Nouvelle actualité</span>
+        </button>
+      </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        {/* En-tête */}
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6 sm:mb-8">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Gestion des Actualités</h1>
-            <p className="mt-1 sm:mt-2 text-sm sm:text-base text-gray-600">
-              Publiez et gérez les actualités visibles sur le site public
-            </p>
-          </div>
-          <button
-            onClick={() => ouvrirModal()}
-            className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors shadow-lg hover:shadow-xl whitespace-nowrap"
-          >
-            <Plus size={20} />
-            <span className="text-sm sm:text-base">Nouvelle actualité</span>
-          </button>
+      {/* Message de succès */}
+      {success && (
+        <div className="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700 rounded-r-lg">
+          {success}
         </div>
+      )}
 
-        {/* Message de succès */}
-        {success && (
-          <div className="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700 rounded-r-lg">
-            {success}
-          </div>
-        )}
-
-        {/* Liste des actualités */}
-        <div className="bg-white rounded-lg shadow-md overflow-hidden">
+      {/* Liste des actualités */}
+      <div className="bg-white rounded-lg shadow-md overflow-hidden">
           {actualites.length === 0 ? (
             <div className="p-12 text-center text-gray-500">
               <ImageIcon size={48} className="mx-auto mb-4 text-gray-300" />
@@ -359,7 +350,6 @@ export default function AdminActualites() {
             </div>
           )}
         </div>
-      </div>
 
       {/* Modal d'ajout/édition */}
       {showModal && (
@@ -533,6 +523,6 @@ export default function AdminActualites() {
           </div>
         </div>
       )}
-    </div>
+    </AdminLayout>
   );
 }

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2, Eye, EyeOff, X, AlertCircle, Image as ImageIcon, Calendar as CalendarIcon, MapPin, Clock, Save } from 'lucide-react';
-import AdminNavbar from '../components/AdminNavbar';
+import AdminLayout from '../components/AdminLayout';
 import {
   fetchAdminAgenda,
   saveAgendaEvent,
@@ -164,30 +164,21 @@ export default function AdminAgenda() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <AdminNavbar />
+    <AdminLayout title="Agenda" subtitle="Gestion des événements et rendez-vous">
+      {/* En-tête */}
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+        <button
+          onClick={() => ouvrirModal()}
+          className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-senegal-green text-white rounded-lg hover:bg-green-700 transition-colors shadow-lg hover:shadow-xl whitespace-nowrap"
+        >
+          <Plus size={20} />
+          <span className="text-sm sm:text-base">Nouvel événement</span>
+        </button>
+      </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        {/* En-tête */}
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6 sm:mb-8">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Gestion de l'Agenda</h1>
-            <p className="mt-1 sm:mt-2 text-sm sm:text-base text-gray-600">
-              Ajoutez et gérez les événements visibles sur le site public
-            </p>
-          </div>
-          <button
-            onClick={() => ouvrirModal()}
-            className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors shadow-lg hover:shadow-xl whitespace-nowrap"
-          >
-            <Plus size={20} />
-            <span className="text-sm sm:text-base">Nouvel événement</span>
-          </button>
-        </div>
-
-        {/* Message de succès */}
-        {success && (
-          <div className="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700 rounded-r-lg">
+      {/* Message de succès */}
+      {success && (
+        <div className="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700 rounded-r-lg">
             {success}
           </div>
         )}
@@ -375,7 +366,6 @@ export default function AdminAgenda() {
             </div>
           )}
         </div>
-      </div>
 
       {/* Modal d'ajout/édition */}
       {showModal && (
@@ -573,6 +563,6 @@ export default function AdminAgenda() {
           </div>
         </div>
       )}
-    </div>
+    </AdminLayout>
   );
 }

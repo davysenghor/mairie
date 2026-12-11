@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { api } from '../config/api';
 import { commune } from '../data/commune';
 import { useAuth } from '../contexts/AuthContext';
-import AdminNavbar from '../components/AdminNavbar';
+import AdminLayout from '../components/AdminLayout';
 
 export default function AdminDashboard() {
   const { agent, hasPermission } = useAuth();
@@ -83,43 +83,33 @@ export default function AdminDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Chargement des demandes...</p>
+      <AdminLayout title="Demandes" subtitle="Gestion des demandes de documents">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-senegal-green mx-auto"></div>
+            <p className="mt-4 text-gray-600">Chargement des demandes...</p>
+          </div>
         </div>
-      </div>
+      </AdminLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      <AdminNavbar />
-
-      <div className="flex-1 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-6 sm:mb-8">
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Tableau de bord - Demandes</h1>
-            <p className="mt-2 text-sm sm:text-base text-gray-600">
-              Connecté: <span className="font-semibold">{agent?.nom}</span>
-              {agent?.role && <span className="ml-2 px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">{agent.role}</span>}
-            </p>
-          </div>
-
-          {/* Statistiques */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6 sm:mb-8">
-            {statuts.filter(s => s.value !== 'tous').map(statut => {
-              const count = demandes.filter(d => d.statut === statut.value).length;
-              return (
-                <div key={statut.value} className="bg-white rounded-lg shadow p-4 sm:p-6">
-                  <div className={`inline-block px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium ${statut.color} mb-2`}>
-                    {statut.label}
-                  </div>
-                  <p className="text-2xl sm:text-3xl font-bold text-gray-900">{count}</p>
-                </div>
-              );
-            })}
-          </div>
+    <AdminLayout title="Demandes" subtitle="Gestion des demandes de documents">
+      {/* Statistiques */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
+        {statuts.filter(s => s.value !== 'tous').map(statut => {
+          const count = demandes.filter(d => d.statut === statut.value).length;
+          return (
+            <div key={statut.value} className="bg-white rounded-lg shadow p-4 sm:p-6">
+              <div className={`inline-block px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium ${statut.color} mb-2`}>
+                {statut.label}
+              </div>
+              <p className="text-2xl sm:text-3xl font-bold text-gray-900">{count}</p>
+            </div>
+          );
+        })}
+      </div>
 
           {/* Filtres */}
           <div className="bg-white rounded-lg shadow mb-4 sm:mb-6 p-3 sm:p-4">
@@ -132,7 +122,7 @@ export default function AdminDashboard() {
                     onClick={() => setFiltreStatut(statut.value)}
                     className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-sm font-medium transition-colors ${
                       filtreStatut === statut.value
-                        ? 'bg-green-600 text-white'
+                        ? 'bg-senegal-green text-white'
                         : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }`}
                   >
@@ -263,7 +253,7 @@ export default function AdminDashboard() {
                       setSelectedDemande(demande);
                       setShowDetails(true);
                     }}
-                    className="w-full py-2 px-4 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors"
+                    className="w-full py-2 px-4 bg-senegal-green text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors"
                   >
                     Voir les détails
                   </button>
@@ -271,8 +261,6 @@ export default function AdminDashboard() {
               ))
             )}
           </div>
-        </div>
-      </div>
 
       {/* Modal détails */}
       {showDetails && selectedDemande && (
@@ -400,7 +388,7 @@ export default function AdminDashboard() {
                                 href={`http://localhost:5000${fichier.chemin}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="ml-3 px-4 py-2 bg-green-600 text-white text-sm font-medium rounded hover:bg-green-700 flex items-center gap-2 transition-colors flex-shrink-0"
+                                className="ml-3 px-4 py-2 bg-senegal-green text-white text-sm font-medium rounded hover:bg-green-700 flex items-center gap-2 transition-colors flex-shrink-0"
                               >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -422,14 +410,6 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
-
-      <footer className="bg-white border-t border-gray-200 py-4">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-center text-sm text-gray-500">
-            © 2024 {commune.nomComplet} • Dashboard Admin
-          </p>
-        </div>
-      </footer>
-    </div>
+    </AdminLayout>
   );
 }

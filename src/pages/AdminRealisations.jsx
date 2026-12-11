@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Save, X, Calendar, MapPin, Users, DollarSign, Upload, Image as ImageIcon } from 'lucide-react';
-import AdminNavbar from '../components/AdminNavbar';
+import AdminLayout from '../components/AdminLayout';
 import Toast from '../components/Toast';
 import { fetchAdminRealisations, saveRealisation, deleteRealisation } from '../services/supabaseContent';
 
