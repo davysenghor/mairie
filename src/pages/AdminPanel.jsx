@@ -17,7 +17,7 @@ import { fetchPublicRealisations, fetchPublicGalerie } from '../services/supabas
 export default function AdminPanel() {
   const { agent, logout } = useAuth();
   const navigate = useNavigate();
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false); // Fermé par défaut sur mobile
   
   const [demandes, setDemandes] = useState([]);
   const [actualites, setActualites] = useState([]);
@@ -29,6 +29,16 @@ export default function AdminPanel() {
 
   useEffect(() => {
     chargerDonnees();
+    
+    // Ouvrir sidebar par défaut sur desktop
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setSidebarOpen(true);
+      }
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   const chargerDonnees = async () => {
