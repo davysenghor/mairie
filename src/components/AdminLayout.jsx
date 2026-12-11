@@ -47,6 +47,7 @@ export default function AdminLayout({ children, title, subtitle }) {
   });
 
   const [photoPreview, setPhotoPreview] = useState(null);
+  const [userPhoto, setUserPhoto] = useState(localStorage.getItem('userPhoto') || null);
 
   // Notifications simulées (à remplacer par des vraies données)
   const [notifications, setNotifications] = useState([
@@ -163,11 +164,18 @@ export default function AdminLayout({ children, title, subtitle }) {
 
   const handleSavePhoto = () => {
     if (photoPreview) {
-      // TODO: Appel API pour sauvegarder la photo
-      alert('Photo mise à jour avec succès !');
+      // Sauvegarder dans localStorage pour persistance
+      localStorage.setItem('userPhoto', photoPreview);
+      
+      // TODO: Appel API pour sauvegarder la photo sur le serveur
+      // await api.post('/api/agent/photo', { photo: photoPreview });
+      
+      alert('Photo mise à jour avec succès ! Rechargez la page pour voir les changements.');
       setShowPhotoModal(false);
       setShowSettings(false);
-      setPhotoPreview(null);
+      
+      // Recharger la page pour afficher la nouvelle photo
+      window.location.reload();
     }
   };
 
@@ -248,8 +256,14 @@ export default function AdminLayout({ children, title, subtitle }) {
         {/* User */}
         <div className="p-4 border-t border-gray-700 bg-gray-800/50">
           <div className={`flex items-center gap-3 ${!sidebarOpen && 'justify-center'}`}>
-            <div className="w-10 h-10 bg-gradient-to-br from-senegal-yellow to-yellow-500 rounded-full flex items-center justify-center font-bold text-gray-900 shadow-md">
-              {agent?.nom?.charAt(0) || 'A'}
+            <div className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-gray-900 shadow-md overflow-hidden">
+              {userPhoto ? (
+                <img src={userPhoto} alt="Profil" className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-senegal-yellow to-yellow-500 flex items-center justify-center">
+                  {agent?.nom?.charAt(0) || 'A'}
+                </div>
+              )}
             </div>
             {sidebarOpen && (
               <div className="flex-1 min-w-0">
@@ -653,11 +667,15 @@ export default function AdminLayout({ children, title, subtitle }) {
             </div>
             <div className="p-6 space-y-4">
               <div className="flex flex-col items-center">
-                <div className="w-32 h-32 rounded-full bg-gradient-to-br from-senegal-yellow to-yellow-500 flex items-center justify-center text-4xl font-bold text-gray-900 mb-4 overflow-hidden">
+                <div className="w-32 h-32 rounded-full flex items-center justify-center text-4xl font-bold text-gray-900 mb-4 overflow-hidden border-4 border-gray-200">
                   {photoPreview ? (
                     <img src={photoPreview} alt="Aperçu" className="w-full h-full object-cover" />
+                  ) : userPhoto ? (
+                    <img src={userPhoto} alt="Photo actuelle" className="w-full h-full object-cover" />
                   ) : (
-                    agent?.nom?.charAt(0) || 'A'
+                    <div className="w-full h-full bg-gradient-to-br from-senegal-yellow to-yellow-500 flex items-center justify-center">
+                      {agent?.nom?.charAt(0) || 'A'}
+                    </div>
                   )}
                 </div>
                 <label className="cursor-pointer px-4 py-2 bg-senegal-green text-white rounded-lg hover:bg-green-700 transition-colors">
@@ -670,6 +688,20 @@ export default function AdminLayout({ children, title, subtitle }) {
                   />
                 </label>
                 <p className="text-xs text-gray-500 mt-2">JPG, PNG ou GIF (max 2MB)</p>
+                {userPhoto && !photoPreview && (
+                  <button
+                    onClick={() => {
+                      localStorage.removeItem('userPhoto');
+                      setUserPhoto(null);
+                      alert('Photo supprimée avec succès !');
+                      setShowPhotoModal(false);
+                      window.location.reload();
+                    }}
+                    className="mt-2 text-xs text-red-600 hover:underline"
+                  >
+                    Supprimer ma photo
+                  </button>
+                )}
               </div>
               <div className="flex gap-3 pt-4">
                 <button
