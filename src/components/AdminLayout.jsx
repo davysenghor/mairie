@@ -39,6 +39,26 @@ export default function AdminLayout({ children, title, subtitle }) {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // Fermer les panneaux quand on clique à l'extérieur
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      // Vérifier si le clic est en dehors des panneaux
+      if (!event.target.closest('.notification-panel') && 
+          !event.target.closest('.notification-button') &&
+          showNotifications) {
+        setShowNotifications(false);
+      }
+      if (!event.target.closest('.settings-panel') && 
+          !event.target.closest('.settings-button') &&
+          showSettings) {
+        setShowSettings(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showNotifications, showSettings]);
+
   const menuItems = [
     { icon: Home, label: 'Dashboard', path: '/admin' },
     { icon: FileText, label: 'Demandes', path: '/admin/dashboard' },
@@ -228,7 +248,7 @@ export default function AdminLayout({ children, title, subtitle }) {
                   setShowNotifications(!showNotifications);
                   setShowSettings(false);
                 }}
-                className="p-2 hover:bg-gray-100 rounded-lg relative transition-colors"
+                className="notification-button p-2 hover:bg-gray-100 rounded-lg relative transition-colors"
               >
                 <Bell size={20} />
                 {unreadCount > 0 && (
@@ -240,7 +260,7 @@ export default function AdminLayout({ children, title, subtitle }) {
 
               {/* Panel Notifications */}
               {showNotifications && (
-                <div className="absolute right-0 top-full mt-2 w-96 bg-white rounded-lg shadow-xl border border-gray-200 z-50">
+                <div className="notification-panel absolute right-0 top-full mt-2 w-96 bg-white rounded-lg shadow-xl border border-gray-200 z-50">
                   <div className="p-4 border-b border-gray-200 flex items-center justify-between">
                     <h3 className="font-bold text-gray-900">Notifications</h3>
                     <div className="flex items-center gap-2">
@@ -308,17 +328,18 @@ export default function AdminLayout({ children, title, subtitle }) {
             <div className="relative">
               <button 
                 onClick={() => {
+                  console.log('Settings button clicked! Current state:', showSettings);
                   setShowSettings(!showSettings);
                   setShowNotifications(false);
                 }}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                className="settings-button p-2 hover:bg-gray-100 rounded-lg transition-colors"
               >
                 <Settings size={20} />
               </button>
 
               {/* Panel Réglages */}
               {showSettings && (
-                <div className="absolute right-0 top-full mt-2 w-80 bg-white rounded-lg shadow-xl border border-gray-200 z-50">
+                <div className="settings-panel absolute right-0 top-full mt-2 w-80 bg-white rounded-lg shadow-xl border border-gray-200 z-50">
                   <div className="p-4 border-b border-gray-200 flex items-center justify-between">
                     <h3 className="font-bold text-gray-900">Réglages</h3>
                     <button onClick={() => setShowSettings(false)}>
