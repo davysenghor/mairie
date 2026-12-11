@@ -27,6 +27,8 @@ export default function Realisations() {
       setRealisations(data);
     } catch (err) {
       console.error('Erreur chargement réalisations:', err);
+      // Pas d'alerte pour l'utilisateur public - afficher un état vide
+      setRealisations([]);
     }
   };
 

@@ -20,6 +20,8 @@ export default function Galerie() {
       setAlbums(data);
     } catch (err) {
       console.error('Erreur chargement galerie:', err);
+      // Pas d'alerte pour l'utilisateur public - afficher un état vide
+      setAlbums([]);
     }
   };
 

@@ -32,7 +32,7 @@ export default function AdminGalerie() {
       setAlbums(data);
     } catch (err) {
       console.error('Erreur chargement galerie:', err);
-      alert('Erreur de chargement: ' + err.message);
+      alert('Une erreur est survenue lors du chargement de la galerie.');
     }
   };
 
@@ -69,7 +69,7 @@ export default function AdminGalerie() {
       resetAlbumForm();
     } catch (error) {
       console.error('Erreur sauvegarde album:', error);
-      alert('Erreur: ' + error.message);
+      alert('Une erreur est survenue lors de l\'enregistrement de l\'album.');
     }
   };
 
@@ -91,7 +91,7 @@ export default function AdminGalerie() {
         alert('Album supprimé avec succès !');
       } catch (error) {
         console.error('Erreur suppression album:', error);
-        alert('Erreur: ' + error.message);
+        alert('Une erreur est survenue lors de la suppression de l\'album.');
       }
     }
   };
@@ -115,7 +115,7 @@ export default function AdminGalerie() {
       resetPhotoForm();
     } catch (error) {
       console.error('Erreur ajout photo:', error);
-      alert('Erreur: ' + error.message);
+      alert('Une erreur est survenue lors de l\'ajout de la photo.');
     }
   };
 
@@ -127,7 +127,7 @@ export default function AdminGalerie() {
         alert('Photo supprimée avec succès !');
       } catch (error) {
         console.error('Erreur suppression photo:', error);
-        alert('Erreur: ' + error.message);
+        alert('Une erreur est survenue lors de la suppression de la photo.');
       }
     }
   };

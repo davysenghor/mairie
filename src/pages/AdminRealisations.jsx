@@ -45,7 +45,7 @@ export default function AdminRealisations() {
       setRealisations(data);
     } catch (err) {
       console.error('Erreur chargement réalisations:', err);
-      alert('Erreur de chargement: ' + err.message);
+      alert('Une erreur est survenue lors du chargement des réalisations.');
     }
   };
 
@@ -84,7 +84,7 @@ export default function AdminRealisations() {
       resetForm();
     } catch (error) {
       console.error('Erreur sauvegarde:', error);
-      alert('Erreur: ' + error.message);
+      alert('Une erreur est survenue lors de l\'enregistrement. Veuillez réessayer.');
     }
   };
 
@@ -103,7 +103,7 @@ export default function AdminRealisations() {
         alert('Réalisation supprimée avec succès !');
       } catch (error) {
         console.error('Erreur suppression:', error);
-        alert('Erreur: ' + error.message);
+        alert('Une erreur est survenue lors de la suppression.');
       }
     }
   };
