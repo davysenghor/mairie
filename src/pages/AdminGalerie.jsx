@@ -10,6 +10,7 @@ export default function AdminGalerie() {
   const [isEditingPhoto, setIsEditingPhoto] = useState(false);
   const [currentAlbumId, setCurrentAlbumId] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
+  const [selectedFiles, setSelectedFiles] = useState([]);
   
   const [albumForm, setAlbumForm] = useState({
     titre: '',
@@ -37,25 +38,46 @@ export default function AdminGalerie() {
   };
 
   const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
+    const files = Array.from(e.target.files);
+    
+    if (files.length === 0) return;
+
+    // Vérifier chaque fichier
+    const validFiles = [];
+    for (const file of files) {
       if (!file.type.startsWith('image/')) {
-        alert('Veuillez sélectionner un fichier image');
-        return;
+        alert(`${file.name} n'est pas une image`);
+        continue;
       }
       
       if (file.size > 5 * 1024 * 1024) {
-        alert('L\'image ne doit pas dépasser 5MB');
-        return;
+        alert(`${file.name} dépasse 5MB`);
+        continue;
       }
 
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result);
-        setPhotoForm({...photoForm, url: reader.result});
-      };
-      reader.readAsDataURL(file);
+      validFiles.push(file);
     }
+
+    if (validFiles.length === 0) return;
+
+    // Convertir tous les fichiers en Base64
+    const promises = validFiles.map(file => {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          resolve({
+            url: reader.result,
+            name: file.name
+          });
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    Promise.all(promises).then(results => {
+      setSelectedFiles(results);
+      setImagePreview(results[0]?.url); // Aperçu de la première image
+    });
   };
 
   // ===== GESTION DES ALBUMS =====
@@ -107,10 +129,21 @@ export default function AdminGalerie() {
     e.preventDefault();
 
     if (!currentAlbumId) return;
+    if (selectedFiles.length === 0) {
+      alert('Veuillez sélectionner au moins une photo');
+      return;
+    }
 
     try {
-      await addPhotoToAlbum(currentAlbumId, photoForm);
-      alert('Photo ajoutée avec succès !');
+      // Ajouter toutes les photos sélectionnées
+      for (const file of selectedFiles) {
+        await addPhotoToAlbum(currentAlbumId, {
+          url: file.url,
+          legende: photoForm.legende || file.name
+        });
+      }
+      
+      alert(`${selectedFiles.length} photo(s) ajoutée(s) avec succès !`);
       await chargerGalerie();
       resetPhotoForm();
     } catch (error) {
@@ -134,6 +167,7 @@ export default function AdminGalerie() {
 
   const resetPhotoForm = () => {
     setPhotoForm({ url: '', legende: '' });
+    setSelectedFiles([]);
     setIsEditingPhoto(false);
     setCurrentAlbumId(null);
     setImagePreview(null);
@@ -263,30 +297,62 @@ export default function AdminGalerie() {
                   <input
                     type="file"
                     accept="image/*"
+                    multiple
                     required={!imagePreview}
                     onChange={handleImageChange}
                     className="hidden"
                   />
                 </label>
                 <p className="text-xs text-gray-500 mt-1">
-                  Format accepté : JPG, PNG, GIF (max 5MB)
+                  Format accepté : JPG, PNG, GIF (max 5MB par image) - **Sélection multiple possible**
                 </p>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Légende
+                  Légende (optionnelle, même pour toutes les photos)
                 </label>
                 <input
                   type="text"
                   value={photoForm.legende}
                   onChange={(e) => setPhotoForm({...photoForm, legende: e.target.value})}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-senegal-green"
-                  placeholder="Description de la photo..."
+                  placeholder="Description des photos..."
                 />
               </div>
 
-              {imagePreview && (
+              {selectedFiles.length > 0 && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Aperçu ({selectedFiles.length} photo{selectedFiles.length > 1 ? 's' : ''} sélectionnée{selectedFiles.length > 1 ? 's' : ''})
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {selectedFiles.map((file, index) => (
+                      <div key={index} className="relative">
+                        <img
+                          src={file.url}
+                          alt={file.name}
+                          className="w-full h-24 object-cover rounded-lg"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const newFiles = selectedFiles.filter((_, i) => i !== index);
+                            setSelectedFiles(newFiles);
+                            if (newFiles.length === 0) setImagePreview(null);
+                            else setImagePreview(newFiles[0].url);
+                          }}
+                          className="absolute top-1 right-1 p-1 bg-red-600 text-white rounded-full hover:bg-red-700"
+                        >
+                          <X size={12} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {imagePreview && false && (
                 <div className="relative">
                   <label className="block text-sm font-medium text-gray-700 mb-2">Aperçu</label>
                   <img
@@ -313,7 +379,7 @@ export default function AdminGalerie() {
                   className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-senegal-green text-white rounded-lg hover:bg-senegal-green/90"
                 >
                   <Save size={20} />
-                  Ajouter la photo
+                  Ajouter {selectedFiles.length > 1 ? `${selectedFiles.length} photos` : 'la photo'}
                 </button>
                 <button
                   type="button"
