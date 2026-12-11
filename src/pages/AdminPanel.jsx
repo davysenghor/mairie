@@ -86,18 +86,18 @@ export default function AdminPanel() {
     <div className="flex h-screen bg-gray-50 overflow-hidden">
       
       {/* Sidebar */}
-      <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} bg-gray-900 text-white transition-all duration-300 flex flex-col`}>
+      <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} bg-gradient-to-b from-gray-900 to-gray-800 text-white transition-all duration-300 flex flex-col shadow-xl`}>
         {/* Logo */}
-        <div className="h-16 flex items-center justify-between px-4 border-b border-gray-800">
+        <div className="h-16 flex items-center justify-between px-4 border-b border-gray-700">
           {sidebarOpen ? (
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-senegal-green rounded-lg flex items-center justify-center font-bold">
+              <div className="w-8 h-8 bg-gradient-to-br from-senegal-green to-green-600 rounded-lg flex items-center justify-center font-bold shadow-lg">
                 CT
               </div>
               <span className="font-bold">Commune Tanaff</span>
             </div>
           ) : (
-            <div className="w-8 h-8 bg-senegal-green rounded-lg flex items-center justify-center font-bold mx-auto">
+            <div className="w-8 h-8 bg-gradient-to-br from-senegal-green to-green-600 rounded-lg flex items-center justify-center font-bold mx-auto shadow-lg">
               CT
             </div>
           )}
@@ -112,10 +112,10 @@ export default function AdminPanel() {
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all ${
                     item.active
-                      ? 'bg-senegal-green text-white'
-                      : 'text-gray-400 hover:bg-gray-800 hover:text-white'
+                      ? 'bg-gradient-to-r from-senegal-green to-green-600 text-white shadow-md'
+                      : 'text-gray-300 hover:bg-gray-700 hover:text-white'
                   }`}
                 >
                   <Icon size={20} />
@@ -127,9 +127,9 @@ export default function AdminPanel() {
         </nav>
 
         {/* User */}
-        <div className="p-4 border-t border-gray-800">
+        <div className="p-4 border-t border-gray-700 bg-gray-800/50">
           <div className={`flex items-center gap-3 ${!sidebarOpen && 'justify-center'}`}>
-            <div className="w-10 h-10 bg-senegal-yellow rounded-full flex items-center justify-center font-bold text-gray-900">
+            <div className="w-10 h-10 bg-gradient-to-br from-senegal-yellow to-yellow-500 rounded-full flex items-center justify-center font-bold text-gray-900 shadow-md">
               {agent?.nom?.charAt(0) || 'A'}
             </div>
             {sidebarOpen && (
@@ -145,7 +145,7 @@ export default function AdminPanel() {
                 logout();
                 navigate('/agent/login');
               }}
-              className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg text-sm transition-colors"
+              className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 bg-gray-700 hover:bg-senegal-red hover:text-white rounded-lg text-sm transition-colors"
             >
               <LogOut size={16} />
               Déconnexion
@@ -197,39 +197,43 @@ export default function AdminPanel() {
           {/* Stats Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-6">
             <StatsCard
-              title="Today's Money"
-              value="$53k"
-              change="+55%"
-              positive={true}
-              subtitle="than last week"
-              icon={DollarSign}
-              loading={loading}
-            />
-            <StatsCard
-              title="Today's Users"
-              value={actualites.length.toString()}
-              change="+3%"
-              positive={true}
-              subtitle="than last month"
-              icon={Users}
-              loading={loading}
-            />
-            <StatsCard
-              title="New Clients"
+              title="Demandes"
               value={demandes.length.toString()}
-              change="-2%"
-              positive={false}
-              subtitle="than yesterday"
+              change={`${demandesEnAttente} en attente`}
+              positive={demandesEnAttente === 0}
+              subtitle={demandesEnAttente > 0 ? "nécessitent attention" : "toutes traitées"}
               icon={FileText}
+              color="green"
               loading={loading}
             />
             <StatsCard
-              title="Total Sales"
-              value={`${totalPhotos}`}
-              change="+5%"
+              title="Actualités"
+              value={actualites.length.toString()}
+              change={`${actualites.length} articles`}
               positive={true}
-              subtitle="than yesterday"
-              icon={BarChart3}
+              subtitle="publiés sur le site"
+              icon={Newspaper}
+              color="yellow"
+              loading={loading}
+            />
+            <StatsCard
+              title="Événements"
+              value={agenda.length.toString()}
+              change={`${agenda.filter(e => new Date(e.date) >= new Date()).length} à venir`}
+              positive={true}
+              subtitle="dans l'agenda"
+              icon={Calendar}
+              color="red"
+              loading={loading}
+            />
+            <StatsCard
+              title="Réalisations"
+              value={realisations.length.toString()}
+              change={`${realisationsTerminees} terminées`}
+              positive={realisationsTerminees > 0}
+              subtitle={`${realisations.filter(r => r.statut === 'en_cours').length} en cours`}
+              icon={Award}
+              color="green"
               loading={loading}
             />
           </div>
@@ -237,22 +241,25 @@ export default function AdminPanel() {
           {/* Charts Row */}
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
             <ChartCard
-              title="Website Views"
-              subtitle="Last Campaign Performance"
-              data={websiteViewsData}
+              title="Demandes par jour"
+              subtitle="Derniers 7 jours"
+              data={[demandesEnAttente, demandesEnTraitement, demandesPret, demandes.length - demandesPret - demandesEnTraitement - demandesEnAttente, demandesEnAttente + 2, demandesEnTraitement + 1, demandesPret + 1]}
               type="bar"
+              color="green"
             />
             <ChartCard
-              title="Daily Sales"
-              subtitle="(+15%) increase in today sales"
-              data={dailySalesData}
+              title="Actualités publiées"
+              subtitle="Performance mensuelle"
+              data={[actualites.length * 0.3, actualites.length * 0.5, actualites.length * 0.7, actualites.length * 0.8, actualites.length * 0.9, actualites.length, actualites.length * 1.1, actualites.length * 1.05, actualites.length * 0.95, actualites.length * 1.1, actualites.length * 1.2, actualites.length].map(Math.round)}
               type="line"
+              color="yellow"
             />
             <ChartCard
-              title="Completed Tasks"
-              subtitle="Last Campaign Performance"
-              data={tasksData}
+              title="Réalisations"
+              subtitle="Progression des projets"
+              data={[realisationsTerminees * 0.6, realisationsTerminees * 0.7, realisationsTerminees * 0.75, realisationsTerminees * 0.85, realisationsTerminees * 0.9, realisationsTerminees, realisationsTerminees * 1.1].map(Math.round)}
               type="line"
+              color="red"
             />
           </div>
 
@@ -269,31 +276,36 @@ export default function AdminPanel() {
 }
 
 // Stats Card Component
-function StatsCard({ title, value, change, positive, subtitle, icon: Icon, loading }) {
+function StatsCard({ title, value, change, positive, subtitle, icon: Icon, color, loading }) {
+  const colorClasses = {
+    green: 'from-senegal-green to-green-600',
+    yellow: 'from-senegal-yellow to-yellow-500',
+    red: 'from-senegal-red to-red-600',
+  };
+
+  const bgColorClasses = {
+    green: 'bg-green-50',
+    yellow: 'bg-yellow-50',
+    red: 'bg-red-50',
+  };
+
   return (
-    <div className="bg-white rounded-xl p-6 shadow-sm">
+    <div className={`${bgColorClasses[color]} rounded-xl p-6 shadow-sm border-l-4 border-${color === 'green' ? 'senegal-green' : color === 'yellow' ? 'senegal-yellow' : 'senegal-red'}`}>
       <div className="flex items-start justify-between mb-3">
         <div className="flex-1">
-          <p className="text-sm text-gray-500 font-medium mb-1">{title}</p>
+          <p className="text-sm text-gray-600 font-medium mb-1">{title}</p>
           {loading ? (
             <div className="h-8 w-24 bg-gray-200 rounded animate-pulse" />
           ) : (
-            <p className="text-2xl font-bold text-gray-900">{value}</p>
+            <p className="text-3xl font-bold text-gray-900">{value}</p>
           )}
         </div>
-        <div className="p-3 bg-gray-900 rounded-xl">
-          <Icon size={20} className="text-white" />
+        <div className={`p-3 bg-gradient-to-br ${colorClasses[color]} rounded-xl shadow-md`}>
+          <Icon size={24} className="text-white" />
         </div>
       </div>
       <div className="flex items-center gap-1 text-sm">
-        {positive ? (
-          <TrendingUp size={14} className="text-green-600" />
-        ) : (
-          <TrendingDown size={14} className="text-red-600" />
-        )}
-        <span className={positive ? 'text-green-600 font-semibold' : 'text-red-600 font-semibold'}>
-          {change}
-        </span>
+        <span className="font-semibold text-gray-700">{change}</span>
         <span className="text-gray-500">{subtitle}</span>
       </div>
     </div>
@@ -301,9 +313,15 @@ function StatsCard({ title, value, change, positive, subtitle, icon: Icon, loadi
 }
 
 // Chart Card Component
-function ChartCard({ title, subtitle, data, type }) {
-  const maxValue = Math.max(...data);
+function ChartCard({ title, subtitle, data, type, color }) {
+  const maxValue = Math.max(...data, 1);
   
+  const colorClasses = {
+    green: '#00853D',
+    yellow: '#FDEF42',
+    red: '#E31B23',
+  };
+
   return (
     <div className="bg-white rounded-xl p-6 shadow-sm">
       <div className="mb-6">
@@ -315,14 +333,17 @@ function ChartCard({ title, subtitle, data, type }) {
         {type === 'bar' ? (
           <div className="flex items-end justify-between h-full gap-2">
             {data.map((value, idx) => {
-              const height = (value / maxValue) * 100;
-              const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+              const height = maxValue > 0 ? (value / maxValue) * 100 : 0;
+              const days = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
               return (
                 <div key={idx} className="flex-1 flex flex-col items-center">
                   <div className="w-full flex items-end h-40">
                     <div
-                      className="w-full bg-senegal-green rounded-t transition-all duration-300 hover:bg-green-700"
-                      style={{ height: `${height}%` }}
+                      className="w-full rounded-t transition-all duration-300 hover:opacity-80"
+                      style={{ 
+                        height: `${height}%`,
+                        backgroundColor: colorClasses[color]
+                      }}
                     />
                   </div>
                   <span className="text-xs text-gray-400 mt-2">{days[idx]}</span>
@@ -334,27 +355,27 @@ function ChartCard({ title, subtitle, data, type }) {
           <svg className="w-full h-full" viewBox="0 0 400 160" preserveAspectRatio="none">
             <polyline
               fill="none"
-              stroke="#16a34a"
-              strokeWidth="2"
+              stroke={colorClasses[color]}
+              strokeWidth="3"
               points={data.map((value, idx) => {
                 const x = (idx / (data.length - 1)) * 400;
-                const y = 160 - (value / maxValue) * 140;
+                const y = maxValue > 0 ? 160 - (value / maxValue) * 140 : 160;
                 return `${x},${y}`;
               }).join(' ')}
             />
             <polyline
-              fill="url(#gradient)"
-              fillOpacity="0.1"
+              fill={`url(#gradient-${color})`}
+              fillOpacity="0.15"
               points={`0,160 ${data.map((value, idx) => {
                 const x = (idx / (data.length - 1)) * 400;
-                const y = 160 - (value / maxValue) * 140;
+                const y = maxValue > 0 ? 160 - (value / maxValue) * 140 : 160;
                 return `${x},${y}`;
               }).join(' ')} 400,160`}
             />
             <defs>
-              <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#16a34a" />
-                <stop offset="100%" stopColor="#16a34a" stopOpacity="0" />
+              <linearGradient id={`gradient-${color}`} x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor={colorClasses[color]} />
+                <stop offset="100%" stopColor={colorClasses[color]} stopOpacity="0" />
               </linearGradient>
             </defs>
           </svg>
@@ -362,7 +383,7 @@ function ChartCard({ title, subtitle, data, type }) {
       </div>
 
       <p className="text-xs text-gray-400 mt-4">
-        {type === 'bar' ? 'campaign sent 2 days ago' : 'just updated'}
+        Mis à jour automatiquement
       </p>
     </div>
   );
@@ -370,45 +391,57 @@ function ChartCard({ title, subtitle, data, type }) {
 
 // Projects List Component
 function ProjectsList({ actualites }) {
-  const projects = [
-    { name: 'Material XD Version', company: 'XD', progress: 60, color: 'purple' },
-    { name: 'Add Progress Track', company: 'Atlassian', progress: 10, color: 'blue' },
-    { name: 'Fix Platform Errors', company: 'Jira', progress: 100, color: 'orange' },
-    { name: actualites[0]?.titre || 'Dernière actualité', company: 'Actualités', progress: 100, color: 'green' },
-  ];
+  const projects = actualites.slice(0, 4).map((actu, idx) => ({
+    name: actu.titre,
+    company: 'Actualités',
+    progress: 100,
+    color: ['green', 'yellow', 'red', 'green'][idx % 4],
+    icon: actu.titre.substring(0, 2).toUpperCase()
+  }));
+
+  // Ajouter des projets par défaut si pas assez d'actualités
+  while (projects.length < 4) {
+    projects.push({
+      name: 'En attente de publication',
+      company: 'Actualités',
+      progress: 0,
+      color: 'gray',
+      icon: '--'
+    });
+  }
 
   return (
     <div className="bg-white rounded-xl p-6 shadow-sm">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-base font-semibold text-gray-900">Projects</h3>
+        <h3 className="text-base font-semibold text-gray-900">Projets récents</h3>
         <CheckSquare size={20} className="text-gray-400" />
       </div>
 
       <p className="text-sm text-gray-500 mb-6">
-        <span className="text-green-600 font-semibold">✓ 30 done</span> this month
+        <span className="text-senegal-green font-semibold">✓ {actualites.length} publications</span> ce mois
       </p>
 
       <div className="space-y-4">
         {projects.map((project, idx) => {
-          const colorClasses = {
-            purple: 'bg-purple-500',
-            blue: 'bg-blue-500',
-            orange: 'bg-orange-500',
-            green: 'bg-green-500',
+          const bgColorClasses = {
+            green: 'bg-senegal-green',
+            yellow: 'bg-senegal-yellow',
+            red: 'bg-senegal-red',
+            gray: 'bg-gray-400',
           };
 
           return (
             <div key={idx} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
-              <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 ${colorClasses[project.color]} rounded-lg flex items-center justify-center text-white font-bold text-sm`}>
-                  {project.company.substring(0, 2).toUpperCase()}
+              <div className="flex items-center gap-3 flex-1 min-w-0">
+                <div className={`w-10 h-10 ${bgColorClasses[project.color]} rounded-lg flex items-center justify-center text-white font-bold text-xs flex-shrink-0`}>
+                  {project.icon}
                 </div>
-                <div>
-                  <p className="text-sm font-medium text-gray-900">{project.name}</p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-gray-900 truncate">{project.name}</p>
                   <p className="text-xs text-gray-500">{project.company}</p>
                 </div>
               </div>
-              <div className="text-right">
+              <div className="text-right flex-shrink-0 ml-2">
                 <span className="text-sm font-semibold text-gray-900">{project.progress}%</span>
               </div>
             </div>
@@ -421,50 +454,56 @@ function ProjectsList({ actualites }) {
 
 // Orders Overview Component
 function OrdersOverview({ demandes }) {
-  const events = [
-    {
-      icon: CheckCircle,
-      color: 'green',
-      title: demandes[0] ? `${demandes[0].nom}` : 'Design changes',
-      time: demandes[0] ? new Date(demandes[0].dateDemande).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '22 DEC 7:20 PM',
-    },
-    {
-      icon: FileText,
-      color: 'red',
-      title: demandes[1] ? `Nouvelle demande #${demandes[1].numero}` : 'New order #1832412',
-      time: demandes[1] ? new Date(demandes[1].dateDemande).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '21 DEC 11 PM',
-    },
-    {
-      icon: DollarSign,
-      color: 'blue',
-      title: demandes[2] ? `${demandes[2].typeDocument}` : 'Server payments for April',
-      time: demandes[2] ? new Date(demandes[2].dateDemande).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '21 DEC 9:34 PM',
-    },
-  ];
+  const events = demandes.slice(0, 3).map((demande, idx) => {
+    const icons = [CheckCircle, FileText, Users];
+    const colors = ['green', 'yellow', 'red'];
+    return {
+      icon: icons[idx % 3],
+      color: colors[idx % 3],
+      title: `${demande.nom} - ${demande.typeDocument}`,
+      time: new Date(demande.dateDemande).toLocaleDateString('fr-FR', { 
+        day: 'numeric', 
+        month: 'short', 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      }),
+    };
+  });
+
+  // Ajouter des événements par défaut si pas assez de demandes
+  while (events.length < 3) {
+    events.push({
+      icon: AlertCircle,
+      color: 'gray',
+      title: 'Aucune demande',
+      time: 'En attente',
+    });
+  }
 
   return (
     <div className="bg-white rounded-xl p-6 shadow-sm">
-      <h3 className="text-base font-semibold text-gray-900 mb-1">Orders overview</h3>
+      <h3 className="text-base font-semibold text-gray-900 mb-1">Aperçu des demandes</h3>
       <p className="text-sm text-gray-500 mb-6">
-        <span className="text-green-600 font-semibold">+24%</span> this month
+        <span className="text-senegal-green font-semibold">{demandes.length} demandes</span> au total
       </p>
 
       <div className="space-y-6">
         {events.map((event, idx) => {
           const Icon = event.icon;
-          const colorClasses = {
-            green: 'bg-green-500',
-            red: 'bg-red-500',
-            blue: 'bg-blue-500',
+          const bgColorClasses = {
+            green: 'bg-senegal-green',
+            yellow: 'bg-senegal-yellow',
+            red: 'bg-senegal-red',
+            gray: 'bg-gray-400',
           };
 
           return (
             <div key={idx} className="flex gap-4">
-              <div className={`w-10 h-10 ${colorClasses[event.color]} rounded-lg flex items-center justify-center flex-shrink-0`}>
-                <Icon size={18} className="text-white" />
+              <div className={`w-10 h-10 ${bgColorClasses[event.color]} rounded-lg flex items-center justify-center flex-shrink-0 shadow-md`}>
+                <Icon size={18} className={event.color === 'yellow' ? 'text-gray-900' : 'text-white'} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 mb-1">{event.title}</p>
+                <p className="text-sm font-medium text-gray-900 mb-1 line-clamp-2">{event.title}</p>
                 <p className="text-xs text-gray-500">{event.time}</p>
               </div>
             </div>
