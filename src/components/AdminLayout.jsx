@@ -6,6 +6,19 @@ import {
   Search, Bell, Settings, LogOut, Menu, X, Check, Trash2,
   Home, User, Lock, Palette, Globe
 } from 'lucide-react';
+import {
+  getAgentProfile,
+  updateAgentProfile,
+  uploadAgentPhoto,
+  changePassword,
+  getUserPreferences,
+  updateUserPreferences,
+  getUserNotifications,
+  markNotificationAsRead,
+  deleteNotification,
+  getUnreadNotificationsCount,
+  globalAdminSearch
+} from '../services/supabaseAdmin';
 
 export default function AdminLayout({ children, title, subtitle }) {
   const { agent, logout } = useAuth();
@@ -16,6 +29,7 @@ export default function AdminLayout({ children, title, subtitle }) {
   const [showSettings, setShowSettings] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
+  const [loading, setLoading] = useState(false);
   
   // Modals pour les réglages
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -23,20 +37,18 @@ export default function AdminLayout({ children, title, subtitle }) {
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [showPreferencesModal, setShowPreferencesModal] = useState(false);
 
-  // États pour les préférences
-  const [preferences, setPreferences] = useState({
-    soundNotifications: true,
-    emailNotifications: true,
-    darkMode: false,
-    language: 'fr'
-  });
+  // États depuis Supabase
+  const [profile, setProfile] = useState(null);
+  const [preferences, setPreferences] = useState(null);
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   // État pour le formulaire de profil
   const [profileForm, setProfileForm] = useState({
-    nom: agent?.nom || '',
-    email: agent?.email || '',
-    telephone: agent?.telephone || '',
-    role: agent?.role || ''
+    nom: '',
+    email: '',
+    telephone: '',
+    role: ''
   });
 
   // État pour le formulaire de mot de passe
@@ -47,17 +59,61 @@ export default function AdminLayout({ children, title, subtitle }) {
   });
 
   const [photoPreview, setPhotoPreview] = useState(null);
-  const [userPhoto, setUserPhoto] = useState(localStorage.getItem('userPhoto') || null);
+  const [photoFile, setPhotoFile] = useState(null);
+  const [userPhoto, setUserPhoto] = useState(null);
 
-  // Notifications simulées (à remplacer par des vraies données)
-  const [notifications, setNotifications] = useState([
-    { id: 1, type: 'demande', message: 'Nouvelle demande de certificat de résidence', time: '5 min', read: false },
-    { id: 2, type: 'actualite', message: 'Actualité "Inauguration école" publiée', time: '1h', read: false },
-    { id: 3, type: 'agenda', message: 'Événement "Conseil municipal" dans 2 jours', time: '3h', read: true },
-    { id: 4, type: 'document', message: 'Document "Budget 2024" ajouté', time: '1 jour', read: true },
-  ]);
+  // Charger les données au montage du composant
+  useEffect(() => {
+    if (agent?.id) {
+      loadUserData();
+    }
+  }, [agent]);
 
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const loadUserData = async () => {
+    try {
+      setLoading(true);
+      
+      // Charger profil, préférences et notifications en parallèle
+      const [profileData, preferencesData, notificationsData, unreadCountData] = await Promise.all([
+        getAgentProfile(agent.id).catch(() => null),
+        getUserPreferences(agent.id).catch(() => ({
+          sound_notifications: true,
+          email_notifications: true,
+          dark_mode: false,
+          language: 'fr'
+        })),
+        getUserNotifications(agent.id).catch(() => []),
+        getUnreadNotificationsCount(agent.id).catch(() => 0)
+      ]);
+
+      if (profileData) {
+        setProfile(profileData);
+        setUserPhoto(profileData.photo_url);
+        setProfileForm({
+          nom: profileData.nom || agent.nom || '',
+          email: profileData.email || agent.email || '',
+          telephone: profileData.telephone || '',
+          role: profileData.role || agent.role || ''
+        });
+      } else {
+        // Si pas de profil, utiliser les données de l'agent connecté
+        setProfileForm({
+          nom: agent.nom || '',
+          email: agent.email || '',
+          telephone: '',
+          role: agent.role || ''
+        });
+      }
+
+      setPreferences(preferencesData);
+      setNotifications(notificationsData);
+      setUnreadCount(unreadCountData);
+    } catch (error) {
+      console.error('Erreur chargement données utilisateur:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     // Ouvrir sidebar par défaut sur desktop
@@ -101,85 +157,165 @@ export default function AdminLayout({ children, title, subtitle }) {
     { icon: FolderOpen, label: 'Documents', path: '/admin/documents' },
   ];
 
-  // Recherche globale
-  const handleSearch = (query) => {
+  // Recherche globale avec Supabase
+  const handleSearch = async (query) => {
     setSearchQuery(query);
     if (query.length < 2) {
       setSearchResults([]);
       return;
     }
 
-    // Recherche simulée dans les sections
-    const results = [];
-    menuItems.forEach(item => {
-      if (item.label.toLowerCase().includes(query.toLowerCase())) {
-        results.push({
-          type: 'page',
-          title: item.label,
-          path: item.path,
-          icon: item.icon
+    try {
+      const results = await globalAdminSearch(query);
+      
+      const formatted = [];
+      
+      // Formater les résultats
+      results.actualites?.forEach(item => {
+        formatted.push({
+          type: 'Actualité',
+          title: item.titre,
+          path: '/admin/actualites',
+          icon: Newspaper
         });
+      });
+      
+      results.documents?.forEach(item => {
+        formatted.push({
+          type: 'Document',
+          title: item.titre,
+          path: '/admin/documents',
+          icon: FolderOpen
+        });
+      });
+      
+      results.agenda?.forEach(item => {
+        formatted.push({
+          type: 'Événement',
+          title: item.titre,
+          path: '/admin/agenda',
+          icon: Calendar
+        });
+      });
+      
+      results.demandes?.forEach(item => {
+        formatted.push({
+          type: 'Demande',
+          title: `${item.type_document} - ${item.nom_complet}`,
+          path: '/admin/dashboard',
+          icon: FileText
+        });
+      });
+
+      setSearchResults(formatted);
+    } catch (error) {
+      console.error('Erreur recherche:', error);
+    }
+  };
+
+  const markAsRead = async (id) => {
+    try {
+      await markNotificationAsRead(id, agent.id);
+      setNotifications(notifications.map(n => 
+        n.id === id ? { ...n, read: true } : n
+      ));
+      setUnreadCount(prev => Math.max(0, prev - 1));
+    } catch (error) {
+      console.error('Erreur marquage notification:', error);
+      alert('Erreur lors du marquage de la notification');
+    }
+  };
+
+  const deleteNotif = async (id) => {
+    try {
+      await deleteNotification(id, agent.id);
+      setNotifications(notifications.filter(n => n.id !== id));
+      const wasUnread = notifications.find(n => n.id === id)?.read === false;
+      if (wasUnread) {
+        setUnreadCount(prev => Math.max(0, prev - 1));
       }
-    });
-
-    setSearchResults(results);
+    } catch (error) {
+      console.error('Erreur suppression notification:', error);
+      alert('Erreur lors de la suppression de la notification');
+    }
   };
 
-  const markAsRead = (id) => {
-    setNotifications(notifications.map(n => 
-      n.id === id ? { ...n, read: true } : n
-    ));
-  };
-
-  const deleteNotification = (id) => {
-    setNotifications(notifications.filter(n => n.id !== id));
-  };
-
-  const markAllAsRead = () => {
-    setNotifications(notifications.map(n => ({ ...n, read: true })));
+  const markAllAsRead = async () => {
+    try {
+      const unreadNotifs = notifications.filter(n => !n.read);
+      await Promise.all(unreadNotifs.map(n => markNotificationAsRead(n.id, agent.id)));
+      setNotifications(notifications.map(n => ({ ...n, read: true })));
+      setUnreadCount(0);
+    } catch (error) {
+      console.error('Erreur marquage toutes notifications:', error);
+      alert('Erreur lors du marquage des notifications');
+    }
   };
 
   // Gestion des modals de réglages
-  const handleUpdateProfile = (e) => {
+  const handleUpdateProfile = async (e) => {
     e.preventDefault();
-    // TODO: Appel API pour mettre à jour le profil
-    console.log('Mise à jour profil:', profileForm);
-    alert('Profil mis à jour avec succès !');
-    setShowProfileModal(false);
-    setShowSettings(false);
+    
+    try {
+      await updateAgentProfile(agent.id, {
+        nom: profileForm.nom,
+        email: profileForm.email,
+        telephone: profileForm.telephone
+      });
+      
+      alert('Profil mis à jour avec succès !');
+      setShowProfileModal(false);
+      setShowSettings(false);
+      
+      // Recharger le profil
+      const updated = await getAgentProfile(agent.id);
+      setProfile(updated);
+    } catch (error) {
+      console.error('Erreur mise à jour profil:', error);
+      alert('Erreur lors de la mise à jour du profil: ' + error.message);
+    }
   };
 
   const handleChangePhoto = (e) => {
     const file = e.target.files[0];
     if (file) {
+      // Vérifier la taille (max 2MB)
+      if (file.size > 2 * 1024 * 1024) {
+        alert('La photo ne doit pas dépasser 2MB');
+        return;
+      }
+      
+      setPhotoFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
         setPhotoPreview(reader.result);
-        // TODO: Appel API pour uploader la photo
-        console.log('Nouvelle photo:', reader.result);
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const handleSavePhoto = () => {
-    if (photoPreview) {
-      // Sauvegarder dans localStorage pour persistance
-      localStorage.setItem('userPhoto', photoPreview);
-      
-      // TODO: Appel API pour sauvegarder la photo sur le serveur
-      // await api.post('/api/agent/photo', { photo: photoPreview });
-      
-      alert('Photo mise à jour avec succès ! Rechargez la page pour voir les changements.');
+  const handleSavePhoto = async () => {
+    if (!photoFile) return;
+    
+    try {
+      const photoUrl = await uploadAgentPhoto(agent.id, photoFile);
+      setUserPhoto(photoUrl);
+      alert('Photo mise à jour avec succès !');
       setShowPhotoModal(false);
       setShowSettings(false);
+      setPhotoPreview(null);
+      setPhotoFile(null);
       
-      // Recharger la page pour afficher la nouvelle photo
-      window.location.reload();
+      // Recharger le profil
+      const updated = await getAgentProfile(agent.id);
+      setProfile(updated);
+    } catch (error) {
+      console.error('Erreur upload photo:', error);
+      alert('Erreur lors de l\'upload de la photo: ' + error.message);
     }
   };
 
-  const handleChangePassword = (e) => {
+  const handleChangePassword = async (e) => {
     e.preventDefault();
     
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
@@ -192,20 +328,28 @@ export default function AdminLayout({ children, title, subtitle }) {
       return;
     }
 
-    // TODO: Appel API pour changer le mot de passe
-    console.log('Changement mot de passe');
-    alert('Mot de passe changé avec succès !');
-    setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
-    setShowPasswordModal(false);
-    setShowSettings(false);
+    try {
+      await changePassword(passwordForm.currentPassword, passwordForm.newPassword);
+      alert('Mot de passe changé avec succès !');
+      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setShowPasswordModal(false);
+      setShowSettings(false);
+    } catch (error) {
+      console.error('Erreur changement mot de passe:', error);
+      alert('Erreur lors du changement de mot de passe: ' + error.message);
+    }
   };
 
-  const handleSavePreferences = () => {
-    // TODO: Sauvegarder les préférences dans localStorage ou API
-    localStorage.setItem('userPreferences', JSON.stringify(preferences));
-    alert('Préférences enregistrées avec succès !');
-    setShowPreferencesModal(false);
-    setShowSettings(false);
+  const handleSavePreferences = async () => {
+    try {
+      await updateUserPreferences(agent.id, preferences);
+      alert('Préférences enregistrées avec succès !');
+      setShowPreferencesModal(false);
+      setShowSettings(false);
+    } catch (error) {
+      console.error('Erreur sauvegarde préférences:', error);
+      alert('Erreur lors de la sauvegarde des préférences: ' + error.message);
+    }
   };
 
   return (
@@ -392,7 +536,23 @@ export default function AdminLayout({ children, title, subtitle }) {
                         <p>Aucune notification</p>
                       </div>
                     ) : (
-                      notifications.map((notif) => (
+                      notifications.map((notif) => {
+                        // Calculer le temps relatif
+                        const timeAgo = (created) => {
+                          const now = new Date();
+                          const createdDate = new Date(created);
+                          const diffMs = now - createdDate;
+                          const diffMins = Math.floor(diffMs / 60000);
+                          const diffHours = Math.floor(diffMs / 3600000);
+                          const diffDays = Math.floor(diffMs / 86400000);
+                          
+                          if (diffMins < 1) return 'À l\'instant';
+                          if (diffMins < 60) return `${diffMins} min`;
+                          if (diffHours < 24) return `${diffHours}h`;
+                          return `${diffDays} jour${diffDays > 1 ? 's' : ''}`;
+                        };
+                        
+                        return (
                         <div
                           key={notif.id}
                           className={`p-4 border-b border-gray-100 hover:bg-gray-50 transition-colors ${!notif.read ? 'bg-blue-50' : ''}`}
@@ -400,9 +560,9 @@ export default function AdminLayout({ children, title, subtitle }) {
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex-1">
                               <p className={`text-sm ${!notif.read ? 'font-semibold text-gray-900' : 'text-gray-700'}`}>
-                                {notif.message}
+                                {notif.message || notif.title}
                               </p>
-                              <p className="text-xs text-gray-500 mt-1">Il y a {notif.time}</p>
+                              <p className="text-xs text-gray-500 mt-1">Il y a {timeAgo(notif.created_at)}</p>
                             </div>
                             <div className="flex items-center gap-1">
                               {!notif.read && (
@@ -415,7 +575,7 @@ export default function AdminLayout({ children, title, subtitle }) {
                                 </button>
                               )}
                               <button
-                                onClick={() => deleteNotification(notif.id)}
+                                onClick={() => deleteNotif(notif.id)}
                                 className="p-1 text-red-600 hover:bg-red-50 rounded"
                                 title="Supprimer"
                               >
@@ -424,7 +584,7 @@ export default function AdminLayout({ children, title, subtitle }) {
                             </div>
                           </div>
                         </div>
-                      ))
+                      );})
                     )}
                   </div>
                 </div>
@@ -516,8 +676,8 @@ export default function AdminLayout({ children, title, subtitle }) {
                           <span className="text-sm text-gray-600">Notifications sonores</span>
                           <input 
                             type="checkbox" 
-                            checked={preferences.soundNotifications}
-                            onChange={(e) => setPreferences({...preferences, soundNotifications: e.target.checked})}
+                            checked={preferences?.sound_notifications || false}
+                            onChange={(e) => setPreferences({...preferences, sound_notifications: e.target.checked})}
                             className="rounded text-senegal-green focus:ring-senegal-green" 
                           />
                         </label>
@@ -525,8 +685,8 @@ export default function AdminLayout({ children, title, subtitle }) {
                           <span className="text-sm text-gray-600">Notifications par email</span>
                           <input 
                             type="checkbox" 
-                            checked={preferences.emailNotifications}
-                            onChange={(e) => setPreferences({...preferences, emailNotifications: e.target.checked})}
+                            checked={preferences?.email_notifications || false}
+                            onChange={(e) => setPreferences({...preferences, email_notifications: e.target.checked})}
                             className="rounded text-senegal-green focus:ring-senegal-green" 
                           />
                         </label>
@@ -534,8 +694,8 @@ export default function AdminLayout({ children, title, subtitle }) {
                           <span className="text-sm text-gray-600">Mode sombre</span>
                           <input 
                             type="checkbox" 
-                            checked={preferences.darkMode}
-                            onChange={(e) => setPreferences({...preferences, darkMode: e.target.checked})}
+                            checked={preferences?.dark_mode || false}
+                            onChange={(e) => setPreferences({...preferences, dark_mode: e.target.checked})}
                             className="rounded text-senegal-green focus:ring-senegal-green" 
                           />
                         </label>
@@ -559,7 +719,7 @@ export default function AdminLayout({ children, title, subtitle }) {
                       </h4>
                       <div className="pl-6">
                         <select 
-                          value={preferences.language}
+                          value={preferences?.language || 'fr'}
                           onChange={(e) => setPreferences({...preferences, language: e.target.value})}
                           className="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-senegal-green focus:border-transparent"
                         >
@@ -690,12 +850,17 @@ export default function AdminLayout({ children, title, subtitle }) {
                 <p className="text-xs text-gray-500 mt-2">JPG, PNG ou GIF (max 2MB)</p>
                 {userPhoto && !photoPreview && (
                   <button
-                    onClick={() => {
-                      localStorage.removeItem('userPhoto');
-                      setUserPhoto(null);
-                      alert('Photo supprimée avec succès !');
-                      setShowPhotoModal(false);
-                      window.location.reload();
+                    onClick={async () => {
+                      try {
+                        await updateAgentProfile(agent.id, { photo_url: null });
+                        setUserPhoto(null);
+                        alert('Photo supprimée avec succès !');
+                        setShowPhotoModal(false);
+                        const updated = await getAgentProfile(agent.id);
+                        setProfile(updated);
+                      } catch (error) {
+                        alert('Erreur lors de la suppression: ' + error.message);
+                      }
                     }}
                     className="mt-2 text-xs text-red-600 hover:underline"
                   >
@@ -706,13 +871,13 @@ export default function AdminLayout({ children, title, subtitle }) {
               <div className="flex gap-3 pt-4">
                 <button
                   onClick={handleSavePhoto}
-                  disabled={!photoPreview}
+                  disabled={!photoPreview || loading}
                   className="flex-1 py-2 px-4 bg-senegal-green text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Enregistrer
+                  {loading ? 'Upload...' : 'Enregistrer'}
                 </button>
                 <button
-                  onClick={() => { setShowPhotoModal(false); setPhotoPreview(null); }}
+                  onClick={() => { setShowPhotoModal(false); setPhotoPreview(null); setPhotoFile(null); }}
                   className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                 >
                   Annuler
