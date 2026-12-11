@@ -44,15 +44,15 @@ export async function updateAgentProfile(userId, updates) {
     .from('agents')
     .update(updates)
     .eq('id', userId)
-    .select()
-    .single();
+    .select();
 
   if (error) {
     console.error('Erreur mise à jour profil:', error);
     throw new Error(error.message);
   }
 
-  return data;
+  // Retourner le premier élément ou null
+  return data && data.length > 0 ? data[0] : null;
 }
 
 /**
@@ -94,8 +94,17 @@ export async function uploadAgentPhoto(userId, file) {
 
   const photoUrl = data.publicUrl;
 
-  // Mettre à jour le profil avec la nouvelle URL
-  await updateAgentProfile(userId, { photo_url: photoUrl });
+  // Mettre à jour le profil avec la nouvelle URL (sans .single() car peut ne pas exister)
+  const { error: updateError } = await supabase
+    .from('agents')
+    .update({ photo_url: photoUrl })
+    .eq('id', userId);
+
+  if (updateError) {
+    console.error('Erreur mise à jour photo profil:', updateError);
+    // Ne pas throw l'erreur, la photo est quand même uploadée
+    console.warn('Photo uploadée mais profil non mis à jour. Créez votre agent dans la table agents.');
+  }
 
   return photoUrl;
 }
