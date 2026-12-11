@@ -48,6 +48,21 @@
 }
 
 @layer utilities {
+  .animate-slideIn {
+    animation: slideIn 0.3s ease-out;
+  }
+  
+  @keyframes slideIn {
+    from {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  
   /* Animation fade-in pour le contenu chargé */
   .animate-fade-in {
     animation: fadeIn 0.2s ease-out;

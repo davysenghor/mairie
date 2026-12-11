@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Save, X, Calendar, MapPin, Users, DollarSign, Upload, Image as ImageIcon } from 'lucide-react';
 import AdminNavbar from '../components/AdminNavbar';
+import Toast from '../components/Toast';
 import { fetchAdminRealisations, saveRealisation, deleteRealisation } from '../services/supabaseContent';
 
 export default function AdminRealisations() {
@@ -8,6 +9,7 @@ export default function AdminRealisations() {
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
+  const [toast, setToast] = useState(null);
   const [formData, setFormData] = useState({
     titre: '',
     description: '',
@@ -79,12 +81,18 @@ export default function AdminRealisations() {
     
     try {
       await saveRealisation(formData, editingId);
-      alert(editingId ? 'Réalisation modifiée avec succès !' : 'Réalisation ajoutée avec succès !');
+      setToast({
+        message: editingId ? 'Réalisation modifiée avec succès !' : 'Réalisation ajoutée avec succès !',
+        type: 'success'
+      });
       await chargerRealisations();
       resetForm();
     } catch (error) {
       console.error('Erreur sauvegarde:', error);
-      alert('Une erreur est survenue lors de l\'enregistrement. Veuillez réessayer.');
+      setToast({
+        message: 'Une erreur est survenue lors de l\'enregistrement.',
+        type: 'error'
+      });
     }
   };
 
@@ -100,10 +108,16 @@ export default function AdminRealisations() {
       try {
         await deleteRealisation(id);
         await chargerRealisations();
-        alert('Réalisation supprimée avec succès !');
+        setToast({
+          message: 'Réalisation supprimée avec succès !',
+          type: 'success'
+        });
       } catch (error) {
         console.error('Erreur suppression:', error);
-        alert('Une erreur est survenue lors de la suppression.');
+        setToast({
+          message: 'Une erreur est survenue lors de la suppression.',
+          type: 'error'
+        });
       }
     }
   };
@@ -128,6 +142,14 @@ export default function AdminRealisations() {
   return (
     <div className="min-h-screen bg-gray-50">
       <AdminNavbar />
+
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
 
       <div className="container-mairie py-8">
         {/* Header */}

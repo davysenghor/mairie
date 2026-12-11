@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Save, X, Image as ImageIcon, FolderPlus, Upload } from 'lucide-react';
 import AdminNavbar from '../components/AdminNavbar';
+import Toast from '../components/Toast';
 import { fetchAdminGalerie, saveAlbum, deleteAlbum, addPhotoToAlbum, deletePhoto } from '../services/supabaseContent';
 
 export default function AdminGalerie() {
@@ -11,6 +12,7 @@ export default function AdminGalerie() {
   const [currentAlbumId, setCurrentAlbumId] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [selectedFiles, setSelectedFiles] = useState([]);
+  const [toast, setToast] = useState(null);
   
   const [albumForm, setAlbumForm] = useState({
     titre: '',
@@ -33,7 +35,10 @@ export default function AdminGalerie() {
       setAlbums(data);
     } catch (err) {
       console.error('Erreur chargement galerie:', err);
-      alert('Une erreur est survenue lors du chargement de la galerie.');
+      setToast({
+        message: 'Une erreur est survenue lors du chargement de la galerie.',
+        type: 'error'
+      });
     }
   };
 
@@ -86,12 +91,18 @@ export default function AdminGalerie() {
 
     try {
       await saveAlbum(albumForm, editingAlbumId);
-      alert(editingAlbumId ? 'Album modifié avec succès !' : 'Album créé avec succès !');
+      setToast({
+        message: editingAlbumId ? 'Album modifié avec succès !' : 'Album créé avec succès !',
+        type: 'success'
+      });
       await chargerGalerie();
       resetAlbumForm();
     } catch (error) {
       console.error('Erreur sauvegarde album:', error);
-      alert('Une erreur est survenue lors de l\'enregistrement de l\'album.');
+      setToast({
+        message: 'Une erreur est survenue lors de l\'enregistrement de l\'album.',
+        type: 'error'
+      });
     }
   };
 
@@ -110,10 +121,16 @@ export default function AdminGalerie() {
       try {
         await deleteAlbum(id);
         await chargerGalerie();
-        alert('Album supprimé avec succès !');
+        setToast({
+          message: 'Album supprimé avec succès !',
+          type: 'success'
+        });
       } catch (error) {
         console.error('Erreur suppression album:', error);
-        alert('Une erreur est survenue lors de la suppression de l\'album.');
+        setToast({
+          message: 'Une erreur est survenue lors de la suppression de l\'album.',
+          type: 'error'
+        });
       }
     }
   };
@@ -130,7 +147,10 @@ export default function AdminGalerie() {
 
     if (!currentAlbumId) return;
     if (selectedFiles.length === 0) {
-      alert('Veuillez sélectionner au moins une photo');
+      setToast({
+        message: 'Veuillez sélectionner au moins une photo',
+        type: 'info'
+      });
       return;
     }
 
@@ -143,12 +163,18 @@ export default function AdminGalerie() {
         });
       }
       
-      alert(`${selectedFiles.length} photo(s) ajoutée(s) avec succès !`);
+      setToast({
+        message: `${selectedFiles.length} photo(s) ajoutée(s) avec succès !`,
+        type: 'success'
+      });
       await chargerGalerie();
       resetPhotoForm();
     } catch (error) {
       console.error('Erreur ajout photo:', error);
-      alert('Une erreur est survenue lors de l\'ajout de la photo.');
+      setToast({
+        message: 'Une erreur est survenue lors de l\'ajout de la photo.',
+        type: 'error'
+      });
     }
   };
 
@@ -157,10 +183,16 @@ export default function AdminGalerie() {
       try {
         await deletePhoto(photoId);
         await chargerGalerie();
-        alert('Photo supprimée avec succès !');
+        setToast({
+          message: 'Photo supprimée avec succès !',
+          type: 'success'
+        });
       } catch (error) {
         console.error('Erreur suppression photo:', error);
-        alert('Une erreur est survenue lors de la suppression de la photo.');
+        setToast({
+          message: 'Une erreur est survenue lors de la suppression de la photo.',
+          type: 'error'
+        });
       }
     }
   };
@@ -176,6 +208,14 @@ export default function AdminGalerie() {
   return (
     <div className="min-h-screen bg-gray-50">
       <AdminNavbar />
+
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
 
       <div className="container-mairie py-8">
         {/* Header */}
