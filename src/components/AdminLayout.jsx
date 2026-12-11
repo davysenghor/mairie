@@ -16,6 +16,37 @@ export default function AdminLayout({ children, title, subtitle }) {
   const [showSettings, setShowSettings] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
+  
+  // Modals pour les réglages
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [showPhotoModal, setShowPhotoModal] = useState(false);
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [showPreferencesModal, setShowPreferencesModal] = useState(false);
+
+  // États pour les préférences
+  const [preferences, setPreferences] = useState({
+    soundNotifications: true,
+    emailNotifications: true,
+    darkMode: false,
+    language: 'fr'
+  });
+
+  // État pour le formulaire de profil
+  const [profileForm, setProfileForm] = useState({
+    nom: agent?.nom || '',
+    email: agent?.email || '',
+    telephone: agent?.telephone || '',
+    role: agent?.role || ''
+  });
+
+  // État pour le formulaire de mot de passe
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  });
+
+  const [photoPreview, setPhotoPreview] = useState(null);
 
   // Notifications simulées (à remplacer par des vraies données)
   const [notifications, setNotifications] = useState([
@@ -105,6 +136,68 @@ export default function AdminLayout({ children, title, subtitle }) {
 
   const markAllAsRead = () => {
     setNotifications(notifications.map(n => ({ ...n, read: true })));
+  };
+
+  // Gestion des modals de réglages
+  const handleUpdateProfile = (e) => {
+    e.preventDefault();
+    // TODO: Appel API pour mettre à jour le profil
+    console.log('Mise à jour profil:', profileForm);
+    alert('Profil mis à jour avec succès !');
+    setShowProfileModal(false);
+    setShowSettings(false);
+  };
+
+  const handleChangePhoto = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPhotoPreview(reader.result);
+        // TODO: Appel API pour uploader la photo
+        console.log('Nouvelle photo:', reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSavePhoto = () => {
+    if (photoPreview) {
+      // TODO: Appel API pour sauvegarder la photo
+      alert('Photo mise à jour avec succès !');
+      setShowPhotoModal(false);
+      setShowSettings(false);
+      setPhotoPreview(null);
+    }
+  };
+
+  const handleChangePassword = (e) => {
+    e.preventDefault();
+    
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      alert('Les mots de passe ne correspondent pas');
+      return;
+    }
+    
+    if (passwordForm.newPassword.length < 6) {
+      alert('Le mot de passe doit contenir au moins 6 caractères');
+      return;
+    }
+
+    // TODO: Appel API pour changer le mot de passe
+    console.log('Changement mot de passe');
+    alert('Mot de passe changé avec succès !');
+    setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    setShowPasswordModal(false);
+    setShowSettings(false);
+  };
+
+  const handleSavePreferences = () => {
+    // TODO: Sauvegarder les préférences dans localStorage ou API
+    localStorage.setItem('userPreferences', JSON.stringify(preferences));
+    alert('Préférences enregistrées avec succès !');
+    setShowPreferencesModal(false);
+    setShowSettings(false);
   };
 
   return (
@@ -355,10 +448,22 @@ export default function AdminLayout({ children, title, subtitle }) {
                         Profil
                       </h4>
                       <div className="space-y-2 pl-6">
-                        <button className="text-sm text-gray-600 hover:text-senegal-green transition-colors block w-full text-left">
+                        <button 
+                          onClick={() => {
+                            setShowProfileModal(true);
+                            setShowSettings(false);
+                          }}
+                          className="text-sm text-gray-600 hover:text-senegal-green transition-colors block w-full text-left"
+                        >
                           Modifier mes informations
                         </button>
-                        <button className="text-sm text-gray-600 hover:text-senegal-green transition-colors block w-full text-left">
+                        <button 
+                          onClick={() => {
+                            setShowPhotoModal(true);
+                            setShowSettings(false);
+                          }}
+                          className="text-sm text-gray-600 hover:text-senegal-green transition-colors block w-full text-left"
+                        >
                           Changer ma photo
                         </button>
                       </div>
@@ -371,7 +476,13 @@ export default function AdminLayout({ children, title, subtitle }) {
                         Sécurité
                       </h4>
                       <div className="space-y-2 pl-6">
-                        <button className="text-sm text-gray-600 hover:text-senegal-green transition-colors block w-full text-left">
+                        <button 
+                          onClick={() => {
+                            setShowPasswordModal(true);
+                            setShowSettings(false);
+                          }}
+                          className="text-sm text-gray-600 hover:text-senegal-green transition-colors block w-full text-left"
+                        >
                           Changer mon mot de passe
                         </button>
                         <button className="text-sm text-gray-600 hover:text-senegal-green transition-colors block w-full text-left">
@@ -389,12 +500,40 @@ export default function AdminLayout({ children, title, subtitle }) {
                       <div className="space-y-3 pl-6">
                         <label className="flex items-center justify-between cursor-pointer">
                           <span className="text-sm text-gray-600">Notifications sonores</span>
-                          <input type="checkbox" defaultChecked className="rounded text-senegal-green focus:ring-senegal-green" />
+                          <input 
+                            type="checkbox" 
+                            checked={preferences.soundNotifications}
+                            onChange={(e) => setPreferences({...preferences, soundNotifications: e.target.checked})}
+                            className="rounded text-senegal-green focus:ring-senegal-green" 
+                          />
+                        </label>
+                        <label className="flex items-center justify-between cursor-pointer">
+                          <span className="text-sm text-gray-600">Notifications par email</span>
+                          <input 
+                            type="checkbox" 
+                            checked={preferences.emailNotifications}
+                            onChange={(e) => setPreferences({...preferences, emailNotifications: e.target.checked})}
+                            className="rounded text-senegal-green focus:ring-senegal-green" 
+                          />
                         </label>
                         <label className="flex items-center justify-between cursor-pointer">
                           <span className="text-sm text-gray-600">Mode sombre</span>
-                          <input type="checkbox" className="rounded text-senegal-green focus:ring-senegal-green" />
+                          <input 
+                            type="checkbox" 
+                            checked={preferences.darkMode}
+                            onChange={(e) => setPreferences({...preferences, darkMode: e.target.checked})}
+                            className="rounded text-senegal-green focus:ring-senegal-green" 
+                          />
                         </label>
+                        <button
+                          onClick={() => {
+                            setShowPreferencesModal(true);
+                            setShowSettings(false);
+                          }}
+                          className="text-sm text-senegal-green hover:underline"
+                        >
+                          Plus de préférences...
+                        </button>
                       </div>
                     </div>
 
@@ -405,17 +544,24 @@ export default function AdminLayout({ children, title, subtitle }) {
                         Langue
                       </h4>
                       <div className="pl-6">
-                        <select className="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-senegal-green focus:border-transparent">
-                          <option>Français</option>
-                          <option>Wolof</option>
-                          <option>English</option>
+                        <select 
+                          value={preferences.language}
+                          onChange={(e) => setPreferences({...preferences, language: e.target.value})}
+                          className="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-senegal-green focus:border-transparent"
+                        >
+                          <option value="fr">Français</option>
+                          <option value="wo">Wolof</option>
+                          <option value="en">English</option>
                         </select>
                       </div>
                     </div>
                   </div>
 
                   <div className="p-4 border-t border-gray-200 bg-gray-50">
-                    <button className="w-full py-2 px-4 bg-senegal-green text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium">
+                    <button 
+                      onClick={handleSavePreferences}
+                      className="w-full py-2 px-4 bg-senegal-green text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
+                    >
                       Enregistrer les modifications
                     </button>
                   </div>
@@ -430,6 +576,185 @@ export default function AdminLayout({ children, title, subtitle }) {
           {children}
         </main>
       </div>
+
+      {/* Modal Profil */}
+      {showProfileModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-[60]">
+          <div className="bg-white rounded-xl max-w-md w-full shadow-2xl">
+            <div className="p-6 border-b border-gray-200">
+              <div className="flex justify-between items-center">
+                <h2 className="text-xl font-bold text-gray-900">Modifier mon profil</h2>
+                <button onClick={() => setShowProfileModal(false)}>
+                  <X size={20} className="text-gray-400 hover:text-gray-600" />
+                </button>
+              </div>
+            </div>
+            <form onSubmit={handleUpdateProfile} className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Nom complet</label>
+                <input
+                  type="text"
+                  value={profileForm.nom}
+                  onChange={(e) => setProfileForm({...profileForm, nom: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-senegal-green focus:border-transparent"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                <input
+                  type="email"
+                  value={profileForm.email}
+                  onChange={(e) => setProfileForm({...profileForm, email: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-senegal-green focus:border-transparent"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Téléphone</label>
+                <input
+                  type="tel"
+                  value={profileForm.telephone}
+                  onChange={(e) => setProfileForm({...profileForm, telephone: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-senegal-green focus:border-transparent"
+                />
+              </div>
+              <div className="flex gap-3 pt-4">
+                <button
+                  type="submit"
+                  className="flex-1 py-2 px-4 bg-senegal-green text-white rounded-lg hover:bg-green-700 transition-colors"
+                >
+                  Enregistrer
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowProfileModal(false)}
+                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  Annuler
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Photo */}
+      {showPhotoModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-[60]">
+          <div className="bg-white rounded-xl max-w-md w-full shadow-2xl">
+            <div className="p-6 border-b border-gray-200">
+              <div className="flex justify-between items-center">
+                <h2 className="text-xl font-bold text-gray-900">Changer ma photo</h2>
+                <button onClick={() => { setShowPhotoModal(false); setPhotoPreview(null); }}>
+                  <X size={20} className="text-gray-400 hover:text-gray-600" />
+                </button>
+              </div>
+            </div>
+            <div className="p-6 space-y-4">
+              <div className="flex flex-col items-center">
+                <div className="w-32 h-32 rounded-full bg-gradient-to-br from-senegal-yellow to-yellow-500 flex items-center justify-center text-4xl font-bold text-gray-900 mb-4 overflow-hidden">
+                  {photoPreview ? (
+                    <img src={photoPreview} alt="Aperçu" className="w-full h-full object-cover" />
+                  ) : (
+                    agent?.nom?.charAt(0) || 'A'
+                  )}
+                </div>
+                <label className="cursor-pointer px-4 py-2 bg-senegal-green text-white rounded-lg hover:bg-green-700 transition-colors">
+                  Choisir une photo
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleChangePhoto}
+                    className="hidden"
+                  />
+                </label>
+                <p className="text-xs text-gray-500 mt-2">JPG, PNG ou GIF (max 2MB)</p>
+              </div>
+              <div className="flex gap-3 pt-4">
+                <button
+                  onClick={handleSavePhoto}
+                  disabled={!photoPreview}
+                  className="flex-1 py-2 px-4 bg-senegal-green text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Enregistrer
+                </button>
+                <button
+                  onClick={() => { setShowPhotoModal(false); setPhotoPreview(null); }}
+                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  Annuler
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Mot de passe */}
+      {showPasswordModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-[60]">
+          <div className="bg-white rounded-xl max-w-md w-full shadow-2xl">
+            <div className="p-6 border-b border-gray-200">
+              <div className="flex justify-between items-center">
+                <h2 className="text-xl font-bold text-gray-900">Changer mon mot de passe</h2>
+                <button onClick={() => setShowPasswordModal(false)}>
+                  <X size={20} className="text-gray-400 hover:text-gray-600" />
+                </button>
+              </div>
+            </div>
+            <form onSubmit={handleChangePassword} className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Mot de passe actuel</label>
+                <input
+                  type="password"
+                  value={passwordForm.currentPassword}
+                  onChange={(e) => setPasswordForm({...passwordForm, currentPassword: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-senegal-green focus:border-transparent"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Nouveau mot de passe</label>
+                <input
+                  type="password"
+                  value={passwordForm.newPassword}
+                  onChange={(e) => setPasswordForm({...passwordForm, newPassword: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-senegal-green focus:border-transparent"
+                  required
+                  minLength={6}
+                />
+                <p className="text-xs text-gray-500 mt-1">Minimum 6 caractères</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Confirmer le nouveau mot de passe</label>
+                <input
+                  type="password"
+                  value={passwordForm.confirmPassword}
+                  onChange={(e) => setPasswordForm({...passwordForm, confirmPassword: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-senegal-green focus:border-transparent"
+                  required
+                />
+              </div>
+              <div className="flex gap-3 pt-4">
+                <button
+                  type="submit"
+                  className="flex-1 py-2 px-4 bg-senegal-green text-white rounded-lg hover:bg-green-700 transition-colors"
+                >
+                  Changer le mot de passe
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowPasswordModal(false)}
+                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  Annuler
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
