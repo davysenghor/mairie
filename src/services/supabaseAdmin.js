@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import { sanitizeErrorMessage, logError } from "../utils/errorHandler";
 
 // ============================================
 // GESTION DU PROFIL AGENT
@@ -21,8 +22,8 @@ export async function getAgentProfile(userId) {
     .single();
 
   if (error) {
-    console.error('Erreur récupération profil:', error);
-    throw new Error(error.message);
+    logError('Erreur récupération profil:', error);
+    throw new Error(sanitizeErrorMessage(error));
   }
 
   return data;
@@ -47,8 +48,8 @@ export async function updateAgentProfile(userId, updates) {
     .select();
 
   if (error) {
-    console.error('Erreur mise à jour profil:', error);
-    throw new Error(error.message);
+    logError('Erreur mise à jour profil:', error);
+    throw new Error(sanitizeErrorMessage(error));
   }
 
   // Retourner le premier élément ou null
@@ -83,7 +84,7 @@ export async function uploadAgentPhoto(userId, file) {
     .upload(filePath, file, { upsert: true });
 
   if (uploadError) {
-    console.error('Erreur upload photo:', uploadError);
+    logError('Erreur upload photo:', uploadError);
     throw new Error(uploadError.message);
   }
 
@@ -101,7 +102,7 @@ export async function uploadAgentPhoto(userId, file) {
     .eq('id', userId);
 
   if (updateError) {
-    console.error('Erreur mise à jour photo profil:', updateError);
+    logError('Erreur mise à jour photo profil:', updateError);
     // Ne pas throw l'erreur, la photo est quand même uploadée
     console.warn('Photo uploadée mais profil non mis à jour. Créez votre agent dans la table agents.');
   }
@@ -123,8 +124,8 @@ export async function changePassword(currentPassword, newPassword) {
   });
 
   if (error) {
-    console.error('Erreur changement mot de passe:', error);
-    throw new Error(error.message);
+    logError('Erreur changement mot de passe:', error);
+    throw new Error(sanitizeErrorMessage(error));
   }
 
   return { success: true };
@@ -159,8 +160,8 @@ export async function getUserPreferences(userId) {
     if (error.code === 'PGRST116') {
       return await createUserPreferences(userId);
     }
-    console.error('Erreur récupération préférences:', error);
-    throw new Error(error.message);
+    logError('Erreur récupération préférences:', error);
+    throw new Error(sanitizeErrorMessage(error));
   }
 
   return data;
@@ -185,8 +186,8 @@ async function createUserPreferences(userId) {
     .single();
 
   if (error) {
-    console.error('Erreur création préférences:', error);
-    throw new Error(error.message);
+    logError('Erreur création préférences:', error);
+    throw new Error(sanitizeErrorMessage(error));
   }
 
   return data;
@@ -209,8 +210,8 @@ export async function updateUserPreferences(userId, preferences) {
     .single();
 
   if (error) {
-    console.error('Erreur mise à jour préférences:', error);
-    throw new Error(error.message);
+    logError('Erreur mise à jour préférences:', error);
+    throw new Error(sanitizeErrorMessage(error));
   }
 
   return data;
@@ -237,8 +238,8 @@ export async function getUserNotifications(userId, limit = 50) {
     .limit(limit);
 
   if (error) {
-    console.error('Erreur récupération notifications:', error);
-    throw new Error(error.message);
+    logError('Erreur récupération notifications:', error);
+    throw new Error(sanitizeErrorMessage(error));
   }
 
   return data || [];
@@ -266,8 +267,8 @@ export async function markNotificationAsRead(notificationId, userId) {
     .single();
 
   if (error) {
-    console.error('Erreur marquage notification:', error);
-    throw new Error(error.message);
+    logError('Erreur marquage notification:', error);
+    throw new Error(sanitizeErrorMessage(error));
   }
 
   return data;
@@ -291,8 +292,8 @@ export async function deleteNotification(notificationId, userId) {
     .eq('user_id', userId);
 
   if (error) {
-    console.error('Erreur suppression notification:', error);
-    throw new Error(error.message);
+    logError('Erreur suppression notification:', error);
+    throw new Error(sanitizeErrorMessage(error));
   }
 
   return { success: true };
@@ -327,8 +328,8 @@ export async function createNotification(userId, notification) {
     .single();
 
   if (error) {
-    console.error('Erreur création notification:', error);
-    throw new Error(error.message);
+    logError('Erreur création notification:', error);
+    throw new Error(sanitizeErrorMessage(error));
   }
 
   return data;
@@ -350,7 +351,7 @@ export async function getUnreadNotificationsCount(userId) {
     .eq('read', false);
 
   if (error) {
-    console.error('Erreur comptage notifications:', error);
+    logError('Erreur comptage notifications:', error);
     return 0;
   }
 

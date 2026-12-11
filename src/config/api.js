@@ -1,3 +1,5 @@
+import { sanitizeErrorMessage, logError } from '../utils/errorHandler';
+
 // Configuration de l'API
 // En production (ngrok), on utilise le proxy Vite (pas de URL)
 // En local, on pointe vers le backend directement
@@ -20,18 +22,23 @@ export async function apiRequest(endpoint, options = {}) {
   }
 
   try {
-    console.log('🌐 Requête:', options.method || 'GET', url);
+    if (import.meta.env.DEV) {
+      console.log('🌐 Requête:', options.method || 'GET', endpoint);
+    }
     
     const response = await fetch(url, config);
     
     // Vérifier si la réponse est du JSON
     const contentType = response.headers.get('content-type');
     if (!contentType || !contentType.includes('application/json')) {
-      throw new Error(`Réponse non-JSON reçue: ${response.status} ${response.statusText}`);
+      throw new Error(`Erreur serveur (${response.status})`);
     }
     
     const data = await response.json();
-    console.log('📥 Réponse:', data);
+    
+    if (import.meta.env.DEV) {
+      console.log('📥 Réponse:', data);
+    }
     
     if (!response.ok) {
       throw new Error(data.error || `Erreur ${response.status}`);
@@ -39,8 +46,9 @@ export async function apiRequest(endpoint, options = {}) {
     
     return data;
   } catch (error) {
-    console.error('❌ Erreur API:', error.message);
-    throw error;
+    logError('API Request', error);
+    // Lancer une erreur nettoyée
+    throw new Error(sanitizeErrorMessage(error));
   }
 }
 
@@ -53,7 +61,9 @@ export async function creerDemande(formData) {
   const url = `${API_URL}/api/demandes`;
   
   try {
-    console.log('📤 Envoi vers:', url);
+    if (import.meta.env.DEV) {
+      console.log('📤 Envoi demande');
+    }
     
     const response = await fetch(url, {
       method: 'POST',
@@ -61,7 +71,10 @@ export async function creerDemande(formData) {
     });
     
     const data = await response.json();
-    console.log('📥 Réponse API:', data);
+    
+    if (import.meta.env.DEV) {
+      console.log('📥 Réponse API:', data);
+    }
     
     if (!response.ok) {
       throw new Error(data.error || `Erreur ${response.status}`);
@@ -69,8 +82,8 @@ export async function creerDemande(formData) {
     
     return data;
   } catch (error) {
-    console.error('❌ Erreur création demande:', error);
-    throw error;
+    logError('Création demande', error);
+    throw new Error(sanitizeErrorMessage(error));
   }
 }
 
