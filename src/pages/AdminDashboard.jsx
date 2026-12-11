@@ -29,22 +29,36 @@ export default function AdminDashboard() {
   const chargerDemandes = async () => {
     try {
       setLoading(true);
-      console.log('🔄 Chargement des demandes...');
-      console.log('🔑 Token présent:', !!localStorage.getItem('authToken'));
+      
+      // Logs désactivés en production
+      const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      if (isDev) {
+        console.log('🔄 Chargement des demandes...');
+        console.log('🔑 Token présent:', !!localStorage.getItem('authToken'));
+      }
       
       const response = await api.get('/api/demandes/admin/all');
-      console.log('📊 Réponse complète:', response);
+      
+      if (isDev) {
+        console.log('📊 Réponse complète:', response);
+      }
       
       // L'API retourne { success, count, total, data: [...] }
       const demandesData = response.data || [];
-      console.log('📈 Demandes extraites:', demandesData);
-      console.log('📈 Nombre:', demandesData.length);
+      
+      if (isDev) {
+        console.log('📈 Demandes extraites:', demandesData);
+        console.log('📈 Nombre:', demandesData.length);
+      }
       
       setDemandes(demandesData);
       setError('');
     } catch (err) {
-      console.error('❌ Erreur:', err);
-      setError('Erreur lors du chargement: ' + err.message);
+      const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      if (isDev) {
+        console.error('❌ Erreur:', err);
+      }
+      setError('Erreur lors du chargement des demandes');
     } finally {
       setLoading(false);
     }
@@ -58,7 +72,10 @@ export default function AdminDashboard() {
         setSelectedDemande({ ...selectedDemande, statut: nouveauStatut });
       }
     } catch (err) {
-      console.error('Erreur changement statut:', err);
+      const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      if (isDev) {
+        console.error('Erreur changement statut:', err);
+      }
       alert('Erreur lors du changement de statut');
     }
   };

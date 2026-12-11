@@ -55,10 +55,16 @@ export function sanitizeErrorMessage(error) {
  * Logger une erreur en développement seulement
  */
 export function logError(context, error) {
-  if (import.meta.env.DEV) {
+  // Vérifier qu'on est vraiment en mode DEV
+  const isDev = import.meta.env.MODE === 'development' || 
+                import.meta.env.DEV === true ||
+                window.location.hostname === 'localhost' ||
+                window.location.hostname === '127.0.0.1';
+  
+  if (isDev) {
     console.error(`❌ [${context}]`, error);
   }
-  // En production, on pourrait envoyer à un service de monitoring comme Sentry
+  // En production, on ne log rien (ou on envoie à un service de monitoring)
 }
 
 /**

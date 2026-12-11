@@ -22,7 +22,9 @@ export async function apiRequest(endpoint, options = {}) {
   }
 
   try {
-    if (import.meta.env.DEV) {
+    // Logs désactivés en production
+    const isDev = import.meta.env.MODE === 'development' || window.location.hostname === 'localhost';
+    if (isDev) {
       console.log('🌐 Requête:', options.method || 'GET', endpoint);
     }
     
@@ -36,7 +38,7 @@ export async function apiRequest(endpoint, options = {}) {
     
     const data = await response.json();
     
-    if (import.meta.env.DEV) {
+    if (isDev) {
       console.log('📥 Réponse:', data);
     }
     
