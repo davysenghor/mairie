@@ -1,105 +1,40 @@
 -- ============================================
--- FIX URGENT - ERREUR 403 MÊME POUR UTILISATEURS ANONYMES
+-- FIX URGENT : Désactiver complètement RLS
 -- ============================================
--- Ce script désactive temporairement RLS, nettoie tout,
--- puis recrée les politiques correctement
--- ============================================
-
--- DÉSACTIVER TEMPORAIREMENT RLS (pour diagnostiquer)
-ALTER TABLE public.actualites DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.agenda DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.documents DISABLE ROW LEVEL SECURITY;
-
--- SUPPRIMER TOUTES LES POLITIQUES EXISTANTES
-DO $$ 
-DECLARE
-    r RECORD;
-BEGIN
-    FOR r IN (
-        SELECT schemaname, tablename, policyname 
-        FROM pg_policies 
-        WHERE tablename IN ('actualites', 'agenda', 'documents')
-    ) LOOP
-        EXECUTE format('DROP POLICY IF EXISTS %I ON %I.%I', 
-            r.policyname, r.schemaname, r.tablename);
-    END LOOP;
-END $$;
-
--- RÉACTIVER RLS
-ALTER TABLE public.actualites ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.agenda ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.documents ENABLE ROW LEVEL SECURITY;
-
--- ============================================
--- CRÉER LES POLITIQUES ULTRA-PERMISSIVES
+-- Ce script désactive RLS pour permettre
+-- toutes les opérations SANS restriction
 -- ============================================
 
--- ACTUALITES : Lecture publique pour TOUS (même anon)
-CREATE POLICY "public_read_actualites"
-ON public.actualites
-FOR SELECT
-TO public
-USING (true);
+-- Supprimer TOUTES les policies existantes
+DROP POLICY IF EXISTS "Public read realisations" ON realisations;
+DROP POLICY IF EXISTS "Authenticated agents full access realisations" ON realisations;
+DROP POLICY IF EXISTS "Allow insert realisations" ON realisations;
+DROP POLICY IF EXISTS "Allow update realisations" ON realisations;
+DROP POLICY IF EXISTS "Allow delete realisations" ON realisations;
 
--- ACTUALITES : Écriture pour authenticated
-CREATE POLICY "auth_write_actualites"
-ON public.actualites
-FOR ALL
-TO authenticated
-USING (true)
-WITH CHECK (true);
+DROP POLICY IF EXISTS "Public read albums" ON galerie_albums;
+DROP POLICY IF EXISTS "Authenticated agents full access albums" ON galerie_albums;
+DROP POLICY IF EXISTS "Allow insert albums" ON galerie_albums;
+DROP POLICY IF EXISTS "Allow update albums" ON galerie_albums;
+DROP POLICY IF EXISTS "Allow delete albums" ON galerie_albums;
 
--- AGENDA : Lecture publique pour TOUS
-CREATE POLICY "public_read_agenda"
-ON public.agenda
-FOR SELECT
-TO public
-USING (true);
+DROP POLICY IF EXISTS "Public read photos" ON galerie_photos;
+DROP POLICY IF EXISTS "Authenticated agents full access photos" ON galerie_photos;
+DROP POLICY IF EXISTS "Allow insert photos" ON galerie_photos;
+DROP POLICY IF EXISTS "Allow update photos" ON galerie_photos;
+DROP POLICY IF EXISTS "Allow delete photos" ON galerie_photos;
 
--- AGENDA : Écriture pour authenticated
-CREATE POLICY "auth_write_agenda"
-ON public.agenda
-FOR ALL
-TO authenticated
-USING (true)
-WITH CHECK (true);
+-- DÉSACTIVER complètement RLS (accès total à tous)
+ALTER TABLE realisations DISABLE ROW LEVEL SECURITY;
+ALTER TABLE galerie_albums DISABLE ROW LEVEL SECURITY;
+ALTER TABLE galerie_photos DISABLE ROW LEVEL SECURITY;
 
--- DOCUMENTS : Lecture publique pour TOUS
-CREATE POLICY "public_read_documents"
-ON public.documents
-FOR SELECT
-TO public
-USING (true);
-
--- DOCUMENTS : Écriture pour authenticated
-CREATE POLICY "auth_write_documents"
-ON public.documents
-FOR ALL
-TO authenticated
-USING (true)
-WITH CHECK (true);
-
--- ============================================
--- VÉRIFICATION
--- ============================================
+-- Vérification finale
 SELECT 
+  schemaname,
   tablename,
-  policyname,
-  roles,
-  cmd,
-  CASE 
-    WHEN qual IS NOT NULL THEN 'USING: ' || qual
-    ELSE 'USING: (aucun)'
-  END as using_clause
-FROM pg_policies
-WHERE tablename IN ('actualites', 'agenda', 'documents')
-ORDER BY tablename, policyname;
+  rowsecurity AS rls_actif
+FROM pg_tables
+WHERE tablename IN ('realisations', 'galerie_albums', 'galerie_photos');
 
--- ============================================
--- TEST RAPIDE
--- ============================================
--- Essayez cette requête pour vérifier que ça marche :
--- SELECT * FROM public.actualites LIMIT 5;
-
--- Si cette requête fonctionne, les politiques sont OK !
--- ============================================
+-- Si vous voyez "rls_actif = false" pour les 3 tables, c'est parfait !
