@@ -65,6 +65,8 @@ export default function AdminPanel() {
 
   const totalPhotos = galerie.reduce((acc, album) => acc + (album.photos?.length || 0), 0);
   const demandesEnAttente = demandes.filter(d => d.statut === 'en_attente').length;
+  const demandesEnTraitement = demandes.filter(d => d.statut === 'en_traitement').length;
+  const demandesPret = demandes.filter(d => d.statut === 'pret').length;
   const realisationsTerminees = realisations.filter(r => r.statut === 'termine').length;
 
   // Données pour graphiques
