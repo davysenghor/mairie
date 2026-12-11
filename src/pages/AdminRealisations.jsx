@@ -140,9 +140,7 @@ export default function AdminRealisations() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <AdminNavbar />
-
+    <AdminLayout title="Réalisations" subtitle="Gestion des projets et réalisations">
       {toast && (
         <Toast
           message={toast.message}
@@ -151,18 +149,13 @@ export default function AdminRealisations() {
         />
       )}
 
-      <div className="container-mairie py-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Gestion des Réalisations</h1>
-            <p className="text-gray-600 mt-1">Ajoutez et gérez les projets réalisés par la commune</p>
-          </div>
-          <button
-            onClick={() => setIsEditing(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-senegal-green text-white rounded-lg hover:bg-senegal-green/90 transition-colors"
-          >
-            <Plus size={20} />
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <button
+          onClick={() => setIsEditing(true)}
+          className="flex items-center gap-2 px-4 py-2 bg-senegal-green text-white rounded-lg hover:bg-senegal-green/90 transition-colors"
+        >
+          <Plus size={20} />
             Nouvelle réalisation
           </button>
         </div>
@@ -593,7 +586,6 @@ export default function AdminRealisations() {
             </button>
           </div>
         )}
-      </div>
-    </div>
+    </AdminLayout>
   );
 }

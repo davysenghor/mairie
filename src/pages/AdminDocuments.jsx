@@ -177,36 +177,27 @@ export default function AdminDocuments() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <AdminNavbar />
+    <AdminLayout title="Documents" subtitle="Gestion des documents publics">
+      {/* En-tête */}
+      <div className="flex justify-between items-center mb-6">
+        <button
+          onClick={() => ouvrirModal()}
+          className="flex items-center gap-2 px-6 py-3 bg-senegal-green text-white rounded-lg hover:bg-green-700 transition-colors shadow-lg hover:shadow-xl"
+        >
+          <Plus size={20} />
+          Nouveau document
+        </button>
+      </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* En-tête */}
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Gestion des Documents</h1>
-            <p className="mt-2 text-gray-600">
-              Ajoutez et gérez les documents officiels visibles sur le site public
-            </p>
-          </div>
-          <button
-            onClick={() => ouvrirModal()}
-            className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors shadow-lg hover:shadow-xl"
-          >
-            <Plus size={20} />
-            Nouveau document
-          </button>
+      {/* Message de succès */}
+      {success && (
+        <div className="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700 rounded-r-lg">
+          {success}
         </div>
+      )}
 
-        {/* Message de succès */}
-        {success && (
-          <div className="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700 rounded-r-lg">
-            {success}
-          </div>
-        )}
-
-        {/* Liste des documents */}
-        <div className="bg-white rounded-lg shadow-md overflow-hidden">
+      {/* Liste des documents */}
+      <div className="bg-white rounded-lg shadow-md overflow-hidden">
           {documents.length === 0 ? (
             <div className="p-12 text-center text-gray-500">
               <FileText size={48} className="mx-auto mb-4 text-gray-300" />
@@ -295,7 +286,6 @@ export default function AdminDocuments() {
             </div>
           )}
         </div>
-      </div>
 
       {/* Modal d'ajout/édition */}
       {showModal && (
@@ -441,6 +431,6 @@ export default function AdminDocuments() {
           </div>
         </div>
       )}
-    </div>
+    </AdminLayout>
   );
 }

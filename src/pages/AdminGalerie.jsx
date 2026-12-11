@@ -206,9 +206,7 @@ export default function AdminGalerie() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <AdminNavbar />
-
+    <AdminLayout title="Galerie" subtitle="Gestion des albums photos">
       {toast && (
         <Toast
           message={toast.message}
@@ -233,7 +231,7 @@ export default function AdminGalerie() {
           </button>
         </div>
 
-        {/* Formulaire Album */}
+      {/* Formulaire Album */}
         {isEditingAlbum && (
           <div className="bg-white rounded-xl shadow-md p-6 mb-6">
             <div className="flex items-center justify-between mb-6">
@@ -309,7 +307,7 @@ export default function AdminGalerie() {
           </div>
         )}
 
-        {/* Formulaire Photo */}
+      {/* Formulaire Photo */}
         {isEditingPhoto && currentAlbumId && (
           <div className="bg-white rounded-xl shadow-md p-6 mb-6">
             <div className="flex items-center justify-between mb-6">
@@ -433,8 +431,8 @@ export default function AdminGalerie() {
           </div>
         )}
 
-        {/* Liste des albums - Desktop */}
-        <div className="hidden lg:block space-y-6">
+      {/* Liste des albums - Desktop */}
+      <div className="hidden lg:block space-y-6">
           {albums.map((album) => (
             <div key={album.id} className="bg-white rounded-xl shadow-md overflow-hidden">
               {/* En-tête album */}
@@ -512,8 +510,8 @@ export default function AdminGalerie() {
           ))}
         </div>
 
-        {/* Liste des albums - Mobile */}
-        <div className="lg:hidden space-y-4">
+      {/* Liste des albums - Mobile */}
+      <div className="lg:hidden space-y-4">
           {albums.map((album) => (
             <div key={album.id} className="bg-white rounded-lg shadow-md p-4">
               {/* En-tête */}
@@ -578,8 +576,8 @@ export default function AdminGalerie() {
           ))}
         </div>
 
-        {albums.length === 0 && !isEditingAlbum && (
-          <div className="text-center py-16 bg-white rounded-xl">
+      {albums.length === 0 && !isEditingAlbum && (
+        <div className="text-center py-16 bg-white rounded-xl">
             <ImageIcon size={64} className="mx-auto text-gray-300 mb-4" />
             <p className="text-gray-500 text-lg mb-4">Aucun album créé</p>
             <button
@@ -592,6 +590,6 @@ export default function AdminGalerie() {
           </div>
         )}
       </div>
-    </div>
+    </AdminLayout>
   );
 }
